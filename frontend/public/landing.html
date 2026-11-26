@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>AutoApply AI - Autonomous Multi-Platform Job Application SaaS</title>
+
+  <meta name="description" content="AI-driven anti-bot job application agent for Naukri, LinkedIn, Foundit, Indeed, Shine, and Instahyre with Groq LLM relevance ranking and autonomous screening question answering.">
+
+  
+
+  <!-- Modern Typography (Plus Jakarta Sans & JetBrains Mono) -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  
+
+  <link rel="stylesheet" href="/static/css/landing.css">
+
+</head>
+
+<body>
+
+
+
+  <!-- Navigation Bar -->
+
+  <header class="landing-nav" role="banner">
+
+    <div class="container">
+
+      <a href="/" class="nav-brand">
+
+        <div class="brand-icon-box" aria-hidden="true">⚡</div>
+
+        <div class="brand-text-wrap">
+
+          <span class="brand-text-title">AutoApply AI</span>
+
+          <span class="brand-text-badge">Autonomous SaaS</span>
+
+        </div>
+
+      </a>
+
+
+
+      <ul class="nav-links">
+
+        <li><a href="#features">Features</a></li>
+
+        <li><a href="#how-it-works">How It Works</a></li>
+
+        <li><a href="#tutorials">Tutorials</a></li>
+
+        <li><a href="#pricing">Pricing</a></li>
+
+        <li><a href="#faq">FAQ</a></li>
+
+      </ul>
+
+
+
+      <div class="nav-actions">
+        <button onclick="openAuthModal('signin')" class="btn btn-secondary btn-sm" id="navLoginBtn">
+          Sign In
+        </button>
+        <button onclick="startApplyingFlow()" class="btn btn-primary btn-sm">
+          Start Applying ➔
+        </button>
+      </div>
+
+    </div>
+
+  </header>
+
+
+
+  <!-- Hero Section -->
+
+  <section class="hero-section" id="hero">
+
+    <div class="container">
+
+      <div class="hero-pill">
+
+        <span class="dot"></span>
+
+        <span>6 Verified Platforms Supported • 10 Free Daily Applications</span>
+
+      </div>
+
+
+
+      <h1 class="hero-title">
+
+        Autonomous AI Job Application Agent for <span class="text-gradient">Serious Candidates</span>
+
+      </h1>
+
+
+
+      <p class="hero-subtitle">
+
+        Stop spending 3 hours every day copy-pasting resumes across multiple portals. AutoApply AI matches your resume with Groq LLM, answers employer screening questions in real-time, and applies with anti-bot human stealth.
+
+      </p>
+
+
+
+      <div class="hero-cta-group">
+        <button onclick="startApplyingFlow()" class="btn btn-primary btn-lg" id="heroStartBtn">
+          🚀 Start Applying Free
+        </button>
+        <button onclick="scrollToSection('tutorials')" class="btn btn-secondary btn-lg" id="heroWatchBtn">
+          ▶ Watch Tutorial
+        </button>
+      </div>
+
+
+
+      <div class="hero-trust-bar">
+
+        <div class="hero-trust-item">
+
+          <span class="icon">✓</span> <span>Anti-Bot Human Emulation</span>
+
+        </div>
+
+        <div class="hero-trust-item">
+
+          <span class="icon">✓</span> <span>Groq Neural Fit Scoring</span>
+
+        </div>
+
+        <div class="hero-trust-item">
+
+          <span class="icon">✓</span> <span>100% Client-Side Session Privacy</span>
+
+        </div>
+
+        <div class="hero-trust-item">
+
+          <span class="icon">✓</span> <span>Instant Excel Audit Reports</span>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- Realistic Interactive Product Preview Mockup -->
+
+      <div class="hero-preview-window">
+
+        <div class="preview-topbar">
+
+          <div class="preview-traffic-dots">
+
+            <span class="traffic-dot dot-red"></span>
+
+            <span class="traffic-dot dot-yellow"></span>
+
+            <span class="traffic-dot dot-green"></span>
+
+          </div>
+
+          <div class="preview-url-bar">autoapply.ai/app • Autonomous Execution Active</div>
+
+          <div><span class="p-badge p-badge-score">Live Engine</span></div>
+
+        </div>
+
+
+
+        <div class="preview-body">
+
+          <div class="preview-left">
+
+            <div class="preview-card">
+
+              <div style="font-size:11px; text-transform:uppercase; color:var(--text-muted); font-weight:700; margin-bottom:8px;">
+
+                ACTIVE TARGET PORTALS
+
+              </div>
+
+              <div class="preview-badge-row">
+
+                <span class="p-badge p-badge-naukri">Naukri</span>
+
+                <span class="p-badge p-badge-linkedin">LinkedIn</span>
+
+                <span class="p-badge" style="background:#15803d; color:#bbf7d0;">Indeed</span>
+
+                <span class="p-badge" style="background:#b45309; color:#fde68a;">Shine</span>
+
+                <span class="p-badge" style="background:#0e7490; color:#a5f3fc;">Foundit</span>
+
+                <span class="p-badge" style="background:#6d28d9; color:#ddd6fe;">Instahyre</span>
+
+              </div>
+
+            </div>
+
+
+
+            <div class="preview-card">
+
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+
+                <span style="font-size:13px; font-weight:700; color:#fff;">Lead AI / GenAI Engineer</span>
+
+                <span class="p-badge p-badge-score" id="heroScoreBadge">94% Fit Score</span>
+
+              </div>
+
+              <div style="font-size:12px; color:var(--text-secondary); line-height:1.5;">
+
+                <strong style="color:var(--brand-secondary);">Groq LLM Reasoning:</strong> Candidate has 2.5+ years hands-on experience with Python, PyTorch, LangChain, and transformer architectures directly aligning with requirements.
+
+              </div>
+
+            </div>
+
+
+
+            <div class="preview-card" style="background:rgba(99, 102, 241, 0.05); border-color:rgba(99, 102, 241, 0.2);">
+
+              <div style="font-size:11px; font-weight:700; color:var(--accent-cyan); margin-bottom:4px;">
+
+                AUTONOMOUS SCREENING BOT ANSWER
+
+              </div>
+
+              <div style="font-size:12px; color:#cbd5e1;">
+
+                "How many years of experience do you have deploying fine-tuned LLMs?" ➔ <span style="color:#34d399; font-weight:700;">"2.5 Years" (Extracted truthfully from resume)</span>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+
+          <div class="preview-console" id="heroConsoleLog">
+
+            <div class="p-log-info">[ENGINE] Multi-portal scheduler active. Free Quota: 10/10 remaining today.</div>
+
+            <div class="p-log">[SCRAPE] Found 18 new relevant postings on Naukri & LinkedIn...</div>
+
+            <div class="p-log-success">[OK] LLM Fit Scorer evaluated: 14 qualified (score &gt;= 75)</div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+
+    </div>
+
+  </section>
+
+
+
+  <!-- Features Section -->
+
+  <section class="features-section" id="features">
+
+    <div class="container">
+
+      <div class="section-header">
+
+        <span class="section-pill">Genuinely Implemented Features</span>
+
+        <h2 class="section-title">Built for Real-World Autonomous Job Hunting</h2>
+
+        <p class="section-subtitle">
+
+          Every single capability listed below is genuinely implemented in the engine. We do not claim features that are not active in our code.
+
+        </p>
+
+      </div>
+
+
+
+      <div class="features-grid">
+
+        <!-- Feature 1 -->
+
+        <div class="feature-card">
+
+          <div>
+
+            <div class="feature-icon-box">🌐</div>
+
+            <h3 class="feature-title">6 Verified Platform Adapters</h3>
+
+            <p class="feature-desc">
+
+              Execute applications with modular platform adapters built for top hiring portals. Launch interactive visible browser sessions to solve OTPs or CAPTCHAs, then let the agent run headlessly.
+
+            </p>
+
+          </div>
+
+          <div class="feature-platforms-pills">
+
+            <span class="platform-pill">Naukri.com</span>
+
+            <span class="platform-pill">LinkedIn</span>
+
+            <span class="platform-pill">Indeed</span>
+
+            <span class="platform-pill">Foundit (Monster)</span>
+
+            <span class="platform-pill">Shine.com</span>
+
+            <span class="platform-pill">Instahyre</span>
+
+          </div>
+
+        </div>
+
+
+
+        <!-- Feature 2 -->
+
+        <div class="feature-card">
+
+          <div>
+
+            <div class="feature-icon-box">🧠</div>
+
+            <h3 class="feature-title">Groq LLM Neural Fit Scoring</h3>
+
+            <p class="feature-desc">
+
+              Instead of spamming every posting, our Groq LLM integration (Qwen 3.8-27b &amp; Llama 3.3) analyzes job specs against your resume text to compute a 0-100% fit score with clear justification.
+
+            </p>
+
+          </div>
+
+          <div style="font-size:12px; color:var(--accent-cyan); font-weight:700;">
+
+            Configurable Threshold (e.g. Apply only if Fit &gt;= 75%)
+
+          </div>
+
+        </div>
+
+
+
+        <!-- Feature 3 -->
+
+        <div class="feature-card">
+
+          <div>
+
+            <div class="feature-icon-box">🤖</div>
+
+            <h3 class="feature-title">Autonomous Screening Questions QA</h3>
+
+            <p class="feature-desc">
+
+              Employer chatbot or modal asking for years of experience, specific tools, or custom questions? The LLM answers truthfully using your resume context without blocking the automation pipeline.
+
+            </p>
+
+          </div>
+
+          <div style="font-size:12px; color:var(--accent-emerald); font-weight:700;">
+
+            Zero Preambles • Exact Numeric &amp; Chip Option Matching
+
+          </div>
+
+        </div>
+
+
+
+        <!-- Feature 4 -->
+
+        <div class="feature-card">
+
+          <div>
+
+            <div class="feature-icon-box">🛡️</div>
+
+            <h3 class="feature-title">Anti-Bot Stealth &amp; Human Jitter</h3>
+
+            <p class="feature-desc">
+
+              Built with Chromium stealth evasion, randomized mouse coordinates, human-like typing delays, and randomized wait intervals to protect your accounts from bot detection heuristics.
+
+            </p>
+
+          </div>
+
+          <div style="font-size:12px; color:var(--brand-secondary); font-weight:700;">
+
+            Playwright Stealth Context &amp; Variable Interval Jitter
+
+          </div>
+
+        </div>
+
+
+
+        <!-- Feature 5 -->
+
+        <div class="feature-card">
+
+          <div>
+
+            <div class="feature-icon-box">⚡</div>
+
+            <h3 class="feature-title">24/7 Master Agent Scheduler</h3>
+
+            <p class="feature-desc">
+
+              Run continuous hourly autonomous cycles in the background. The agent periodically checks for freshly posted listings, scores them, applies, and logs progression automatically.
+
+            </p>
+
+          </div>
+
+          <div style="font-size:12px; color:var(--accent-amber); font-weight:700;">
+
+            Configurable Hourly Cadence &amp; Background Daemon
+
+          </div>
+
+        </div>
+
+
+
+        <!-- Feature 6 -->
+
+        <div class="feature-card">
+
+          <div>
+
+            <div class="feature-icon-box">📊</div>
+
+            <h3 class="feature-title">Screenshot Audit Trail &amp; Excel Reports</h3>
+
+            <p class="feature-desc">
+
+              Every submitted application captures a timestamped confirmation screenshot and appends records directly to an Excel spreadsheet (`reports/applied_jobs_latest.xlsx`).
+
+            </p>
+
+          </div>
+
+          <div style="font-size:12px; color:#cbd5e1; font-weight:700;">
+
+            1-Click Excel Download • Zero Data Loss on Crash
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+
+  <!-- How It Works Section -->
+
+  <section class="how-section" id="how-it-works">
+
+    <div class="container">
+
+      <div class="section-header">
+
+        <span class="section-pill">Simplified Workflow</span>
+
+        <h2 class="section-title">How AutoApply AI Works in 5 Steps</h2>
+
+        <p class="section-subtitle">
+
+          Designed for maximum efficiency and total control over your job hunt.
+
+        </p>
+
+      </div>
+
+
+
+      <div class="steps-container">
+
+        <!-- Step 1 -->
+
+        <div class="step-card">
+
+          <div class="step-number">1</div>
+
+          <h4 class="step-title">Instant 1-Click Access</h4>
+
+          <p class="step-desc">Sign in instantly with 1-click and pick your plan (Free 10/day or Pro Unlimited).</p>
+
+        </div>
+
+
+
+        <!-- Step 2 -->
+
+        <div class="step-card">
+
+          <div class="step-number">2</div>
+
+          <h4 class="step-title">Sync Profile &amp; Resume</h4>
+
+          <p class="step-desc">Drag &amp; drop your resume (PDF/DOCX). Our parser extracts skills, CTC, and target roles.</p>
+
+        </div>
+
+
+
+        <!-- Step 3 -->
+
+        <div class="step-card">
+
+          <div class="step-number">3</div>
+
+          <h4 class="step-title">1-Click Platform Login</h4>
+
+          <p class="step-desc">Launch visible browser sessions to solve OTPs or CAPTCHAs. Session tokens stay securely stored.</p>
+
+        </div>
+
+
+
+        <!-- Step 4 -->
+
+        <div class="step-card">
+
+          <div class="step-number">4</div>
+
+          <h4 class="step-title">AI Scrapes &amp; Scores</h4>
+
+          <p class="step-desc">The agent queries hiring portals and evaluates every job specification against your background.</p>
+
+        </div>
+
+
+
+        <!-- Step 5 -->
+
+        <div class="step-card">
+
+          <div class="step-number">5</div>
+
+          <h4 class="step-title">Stealth Apply &amp; Track</h4>
+
+          <p class="step-desc">Applications are submitted with anti-bot delays. Review live logs and download Excel summaries.</p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+
+  <!-- Product Demonstration & Tutorials Section -->
+
+  <section class="tutorial-section" id="tutorials">
+
+    <div class="container">
+
+      <div class="section-header">
+
+        <span class="section-pill">Interactive Demonstration</span>
+
+        <h2 class="section-title">Tutorials &amp; Getting Started Guide</h2>
+
+        <p class="section-subtitle">
+
+          Master the AutoApply AI workflow step-by-step with verified visual tutorials.
+
+        </p>
+
+      </div>
+
+
+
+      <div class="tutorial-tabs">
+
+        <button class="tut-tab-btn active" data-target="tut-getting-started">1. Quickstart &amp; Sign-In</button>
+
+        <button class="tut-tab-btn" data-target="tut-resume-profile">2. Resume &amp; Profile Setup</button>
+
+        <button class="tut-tab-btn" data-target="tut-portals">3. Connecting Portals &amp; OTPs</button>
+
+        <button class="tut-tab-btn" data-target="tut-execution">4. Running &amp; Live Terminal</button>
+
+        <button class="tut-tab-btn" data-target="tut-quotas">5. Free vs Pro Quotas</button>
+
+        <button class="tut-tab-btn" data-target="tut-troubleshooting">6. Troubleshooting</button>
+
+      </div>
+
+
+
+      <!-- Tutorial 1 -->
+
+      <div class="tut-content-card active" id="tut-getting-started">
+
+        <h3 style="font-size:22px; margin-bottom:12px;">Step 1: Sign in and Choose Your Plan</h3>
+
+        <p style="color:var(--text-secondary); margin-bottom:18px;">
+
+          To begin using AutoApply AI, sign in instantly with 1-click. You can start immediately with the <strong>Free Plan (10 applications/day)</strong> or upgrade to <strong>Pro (Unlimited daily applications)</strong>.
+
+        </p>
+
+        <div style="background:rgba(0,0,0,0.3); border-radius:var(--radius-md); padding:20px; border:1px solid var(--border-subtle); margin-bottom:20px;">
+
+          <div style="font-weight:700; color:#fff; margin-bottom:6px;">Key Highlights:</div>
+
+          <ul style="color:#cbd5e1; font-size:13.5px; padding-left:20px; line-height:1.7;">
+
+            <li>Zero friction 1-click access — instant sign-in without external setup.</li>
+
+            <li>Free users receive 10 application slots refreshed every day at 00:00 IST.</li>
+
+            <li>Returning users retain their application history and active subscription entitlements.</li>
+
+          </ul>
+
+        </div>
+
+        <button onclick="scrollToSection('pricing')" class="btn btn-primary btn-sm">Get Started Now ➔</button>
+
+      </div>
+
+
+
+      <!-- Tutorial 2 -->
+
+      <div class="tut-content-card" id="tut-resume-profile">
+
+        <h3 style="font-size:22px; margin-bottom:12px;">Step 2: Resume Upload &amp; Neural Entity Parser</h3>
+
+        <p style="color:var(--text-secondary); margin-bottom:18px;">
+
+          Head to <strong>Step 1: Candidate Profile &amp; Resume</strong> in your dashboard. Drag and drop your latest resume file (`.pdf`, `.docx`, or `.txt`).
+
+        </p>
+
+        <div style="background:rgba(0,0,0,0.3); border-radius:var(--radius-md); padding:20px; border:1px solid var(--border-subtle); margin-bottom:20px;">
+
+          <div style="font-weight:700; color:#fff; margin-bottom:6px;">Automated Field Extraction:</div>
+
+          <ul style="color:#cbd5e1; font-size:13.5px; padding-left:20px; line-height:1.7;">
+
+            <li>The parser automatically identifies your years of experience, core skills, email, and phone number.</li>
+
+            <li>Configure preferred locations (Remote, Bengaluru, Hyderabad, etc.) and target roles.</li>
+
+            <li>Set your minimum compensation threshold (LPA) so low-budget jobs are filtered out.</li>
+
+          </ul>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- Tutorial 3 -->
+
+      <div class="tut-content-card" id="tut-portals">
+
+        <h3 style="font-size:22px; margin-bottom:12px;">Step 3: Connecting Your Hiring Portals &amp; Handling OTPs</h3>
+
+        <p style="color:var(--text-secondary); margin-bottom:18px;">
+
+          In <strong>Step 2: Platforms &amp; Accounts</strong>, you will see the switchboard for all 6 supported portals.
+
+        </p>
+
+        <div style="background:rgba(0,0,0,0.3); border-radius:var(--radius-md); padding:20px; border:1px solid var(--border-subtle); margin-bottom:20px;">
+
+          <div style="font-weight:700; color:#fff; margin-bottom:6px;">Interactive Safe Login Procedure:</div>
+
+          <ul style="color:#cbd5e1; font-size:13.5px; padding-left:20px; line-height:1.7;">
+
+            <li>Click <strong>"Launch Login"</strong> on portals you want to activate (e.g. Naukri, LinkedIn, Indeed).</li>
+
+            <li>A visible browser window opens on your screen. Enter your credentials and solve any SMS OTP or CAPTCHA manually.</li>
+
+            <li>Once logged in, the agent automatically captures your session cookies and stores them in your encrypted local session directory.</li>
+
+            <li><strong>You only need to log in once!</strong> Subsequent runs operate headlessly without prompting you.</li>
+
+          </ul>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- Tutorial 4 -->
+
+      <div class="tut-content-card" id="tut-execution">
+
+        <h3 style="font-size:22px; margin-bottom:12px;">Step 4: Executing Applications &amp; Live Console Monitoring</h3>
+
+        <p style="color:var(--text-secondary); margin-bottom:18px;">
+
+          In <strong>Step 3: Run Agent</strong>, choose how you want to execute applications:
+
+        </p>
+
+        <div style="background:rgba(0,0,0,0.3); border-radius:var(--radius-md); padding:20px; border:1px solid var(--border-subtle); margin-bottom:20px;">
+
+          <div style="font-weight:700; color:#fff; margin-bottom:6px;">Execution Options:</div>
+
+          <ul style="color:#cbd5e1; font-size:13.5px; padding-left:20px; line-height:1.7;">
+
+            <li><strong>Run Full Agent:</strong> Executes Scrape ➔ Groq LLM Fit Scoring ➔ Stealth Apply across all connected platforms immediately.</li>
+
+            <li><strong>24/7 Master Agent Daemon:</strong> Keeps the autonomous engine running in the background, executing hourly job search cycles.</li>
+
+            <li><strong>Live Console:</strong> Watch real-time terminal output, screening question responses, and error logs directly in the dashboard.</li>
+
+          </ul>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- Tutorial 5 -->
+
+      <div class="tut-content-card" id="tut-quotas">
+
+        <h3 style="font-size:22px; margin-bottom:12px;">Step 5: Understanding Free (10/day) vs Pro (Unlimited)</h3>
+
+        <p style="color:var(--text-secondary); margin-bottom:18px;">
+
+          AutoApply AI operates a transparent entitlement model:
+
+        </p>
+
+        <div style="background:rgba(0,0,0,0.3); border-radius:var(--radius-md); padding:20px; border:1px solid var(--border-subtle); margin-bottom:20px;">
+
+          <div style="font-weight:700; color:#fff; margin-bottom:6px;">Quota Policies:</div>
+
+          <ul style="color:#cbd5e1; font-size:13.5px; padding-left:20px; line-height:1.7;">
+
+            <li><strong>Free Tier:</strong> Includes 10 job applications per day. Your quota counter is visible at the top of the interface and resets at 00:00 IST every midnight.</li>
+
+            <li><strong>Pro Tier:</strong> Unlimited job applications per day with zero cap and priority background daemon processing.</li>
+
+            <li><strong>Dry-Run Mode:</strong> Testing filters, scrapers, and relevance scores without submitting applications is <em>always free</em> and never consumes quota slots.</li>
+
+          </ul>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- Tutorial 6 -->
+
+      <div class="tut-content-card" id="tut-troubleshooting">
+
+        <h3 style="font-size:22px; margin-bottom:12px;">Step 6: Troubleshooting &amp; Platform Recovery</h3>
+
+        <p style="color:var(--text-secondary); margin-bottom:18px;">
+
+          Encountering an issue during execution? Here is how to quickly resolve common situations:
+
+        </p>
+
+        <div style="background:rgba(0,0,0,0.3); border-radius:var(--radius-md); padding:20px; border:1px solid var(--border-subtle); margin-bottom:20px;">
+
+          <ul style="color:#cbd5e1; font-size:13.5px; padding-left:20px; line-height:1.7;">
+
+            <li><strong>Session Expired:</strong> If a portal invalidates your session, click the red ↺ reset button on the platform card and re-launch login.</li>
+
+            <li><strong>Turn Off Headless Mode:</strong> If you want to visually observe the browser filling forms, disable the "Headless Mode" switch in Step 2.</li>
+
+            <li><strong>Screening Question Failures:</strong> Ensure your `resume.txt` is up-to-date so the Groq LLM has accurate candidate details to draw from.</li>
+
+          </ul>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+
+  <!-- Pricing Section -->
+
+  <section class="pricing-section" id="pricing">
+
+    <div class="container">
+
+      <div class="section-header">
+
+        <span class="section-pill">Transparent Pricing</span>
+
+        <h2 class="section-title">Choose Your Application Plan</h2>
+
+        <p class="section-subtitle">
+
+          Start for free with daily quota replenishment, or upgrade to Pro for unrestricted autonomous job hunting.
+
+        </p>
+
+      </div>
+
+
+
+      <div class="pricing-grid">
+
+        <!-- Plan A: Free -->
+
+        <div class="pricing-card">
+
+          <div>
+
+            <div class="plan-name">Free Plan</div>
+
+            <p class="plan-desc">Ideal for testing automation and targeted daily job applications.</p>
+
+            
+
+            <div class="price-wrap">
+
+              <span class="price-val">₹0</span>
+
+              <span class="price-cycle">/ forever</span>
+
+            </div>
+
+
+
+            <ul class="price-features-list">
+
+              <li><span class="check">✓</span> <strong>10 job application attempts / day</strong></li>
+
+              <li><span class="check">✓</span> All 6 hiring portals enabled</li>
+
+              <li><span class="check">✓</span> Groq LLM Resume Fit Scoring</li>
+
+              <li><span class="check">✓</span> Autonomous Screening Questions QA</li>
+
+              <li><span class="check">✓</span> Automatic 00:00 IST daily quota replenishment</li>
+
+              <li><span class="check">✓</span> Excel application report downloads</li>
+
+            </ul>
+
+          </div>
+
+
+
+          <button onclick="selectPlanAndProceed('free')" class="btn btn-secondary" style="width:100%;" id="btnSelectFree">
+            Get Started Free ➔
+          </button>
+
+        </div>
+
+
+
+        <!-- Plan B: Pro -->
+
+        <div class="pricing-card featured">
+
+          <span class="pricing-tag">Recommended</span>
+
+          <div>
+
+            <div class="plan-name">Pro Access</div>
+
+            <p class="plan-desc">Designed for aggressive job seekers wanting maximum daily outreach.</p>
+
+            
+
+            <div class="price-wrap">
+
+              <span class="price-val">₹1</span>
+
+              <span class="price-cycle">/ initial verification test</span>
+
+            </div>
+
+
+
+            <ul class="price-features-list">
+
+              <li><span class="check">✓</span> <strong>Unlimited job applications / day</strong></li>
+
+              <li><span class="check">✓</span> <strong>Zero daily quota cap</strong></li>
+
+              <li><span class="check">✓</span> 24/7 Master Agent continuous hourly daemon</li>
+
+              <li><span class="check">✓</span> Priority screening question answering</li>
+
+              <li><span class="check">✓</span> Verified Pro membership status &amp; badge</li>
+
+              <li><span class="check">✓</span> Verified payment receipt &amp; audit history</li>
+
+            </ul>
+
+          </div>
+
+
+
+          <button onclick="selectPlanAndProceed('pro')" class="btn btn-primary" style="width:100%; font-weight:800; box-shadow:0 0 16px rgba(168, 85, 247, 0.4);" id="btnSelectPro">
+
+            ⚡ Upgrade to Pro (₹1 Test) ➔
+
+          </button>
+
+        </div>
+
+      </div>
+
+
+
+      <div style="text-align:center; margin-top:36px; font-size:12.5px; color:var(--text-muted);">
+
+        Notice: The ₹1 charge is an initial payment verification test tier. Additional commercial subscription tiers are pending business finalization.
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+
+  <!-- FAQ Section -->
+
+  <section class="faq-section" id="faq">
+
+    <div class="section-header">
+
+      <span class="section-pill">Got Questions?</span>
+
+      <h2 class="section-title">Frequently Asked Questions</h2>
+
+      <p class="section-subtitle">Everything you need to know about AutoApply AI, security, and quotas.</p>
+
+    </div>
+
+
+
+    <div class="faq-list">
+
+      <div class="faq-item">
+
+        <div class="faq-question">
+
+          <span>Which job platforms are currently supported?</span>
+
+          <span class="faq-icon">+</span>
+
+        </div>
+
+        <div class="faq-answer">
+
+          AutoApply AI currently supports <strong>6 verified hiring portals</strong>: Naukri.com, LinkedIn, Foundit (Monster India), Indeed, Shine.com, and Instahyre. Each portal runs a dedicated adapter specifically engineered to handle that platform's form fields, modals, and easy-apply flows.
+
+        </div>
+
+      </div>
+
+
+
+      <div class="faq-item">
+
+        <div class="faq-question">
+
+          <span>How does the AI answer employer screening questions?</span>
+
+          <span class="faq-icon">+</span>
+
+        </div>
+
+        <div class="faq-answer">
+
+          When an employer modal presents questions (such as years of experience with Python, willingness to relocate, or current CTC), our Groq LLM evaluates the prompt against your parsed resume context and supplies a concise, professional, truthful response formatted specifically for that question type.
+
+        </div>
+
+      </div>
+
+
+
+      <div class="faq-item">
+
+        <div class="faq-question">
+
+          <span>How does the Free-tier daily limit work?</span>
+
+          <span class="faq-icon">+</span>
+
+        </div>
+
+        <div class="faq-answer">
+
+          Free users receive 10 application attempts per calendar day. The limit is enforced server-side and automatically replenishes at <strong>00:00:00 Indian Standard Time (IST)</strong> every midnight. Dry-run testing without actual application submissions never consumes your quota.
+
+        </div>
+
+      </div>
+
+
+
+      <div class="faq-item">
+
+        <div class="faq-question">
+
+          <span>Why is the Pro tier priced at ₹1?</span>
+
+          <span class="faq-icon">+</span>
+
+        </div>
+
+        <div class="faq-answer">
+
+          The ₹1 pricing is an initial payment verification test tier implemented to validate the end-to-end payment gateway, cryptographic HMAC signature verification, and server-side Pro entitlement activation before commercial recurring subscription pricing is officially finalized.
+
+        </div>
+
+      </div>
+
+
+
+      <div class="faq-item">
+
+        <div class="faq-question">
+
+          <span>Are my portal passwords stored on your servers?</span>
+
+          <span class="faq-icon">+</span>
+
+        </div>
+
+        <div class="faq-answer">
+
+          <strong>No.</strong> AutoApply AI does not store your portal passwords in plaintext. Authentication is handled via interactive browser sessions where you enter your credentials directly into the official portal login page. The agent only saves browser session tokens locally in your secure profile directory.
+
+        </div>
+
+      </div>
+
+
+
+      <div class="faq-item">
+
+        <div class="faq-question">
+
+          <span>Can I cancel or get a refund?</span>
+
+          <span class="faq-icon">+</span>
+
+        </div>
+
+        <div class="faq-answer">
+
+          During the initial testing phase, the ₹1 verification charge is processed as a one-time test payment with no recurring charges. If you experience an activation failure where Pro access is not granted after a successful payment, our team will verify your transaction reference and activate your account or issue a refund.
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+
+  <!-- Account Registration & Login Modal Dialog -->
+
+  <div class="modal-overlay" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(5, 8, 18, 0.85); backdrop-filter:blur(8px); z-index:99999; align-items:center; justify-content:center;">
+
+    <div class="modal-card" style="max-width:440px; width:92%; background:var(--bg-surface-elevated); border:1px solid rgba(99, 102, 241, 0.4); border-radius:var(--radius-lg); box-shadow:0 24px 60px rgba(0, 0, 0, 0.6); padding:28px;">
+
+      
+
+      <!-- Modal Header -->
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+
+        <div style="display:flex; align-items:center; gap:8px;">
+
+          <span style="font-size:20px;">🔐</span>
+
+          <span style="font-size:18px; font-weight:800; color:#fff;" id="authModalTitle">Create Your Account</span>
+
+        </div>
+
+        <button type="button" onclick="closeAuthModal()" style="background:none; border:none; color:var(--text-muted); font-size:20px; cursor:pointer;">✕</button>
+
+      </div>
+
+
+
+      <!-- Plan Selection Badge -->
+
+      <div id="authPlanBadgeContainer" style="margin-bottom:18px; padding:10px 14px; border-radius:var(--radius-sm); font-size:12.5px; font-weight:700; display:flex; align-items:center; justify-content:space-between; background:rgba(99, 102, 241, 0.12); border:1px solid rgba(99, 102, 241, 0.3); color:#c7d2fe;">
+
+        <span id="authPlanBadgeText">Selected: 🆓 Free Plan (10 applications/day)</span>
+
+        <span id="authPlanPriceTag" style="font-size:11px; background:#22c55e; color:#fff; padding:2px 8px; border-radius:999px;">FREE</span>
+
+      </div>
+
+
+
+      <!-- Auth Mode Toggle Tabs (Create Account / Sign In) -->
+
+      <div style="display:flex; border-bottom:1px solid var(--border-subtle); margin-bottom:20px;">
+
+        <button type="button" id="tabBtnRegister" onclick="switchAuthMode('signup')" style="flex:1; padding:10px; background:none; border:none; border-bottom:2px solid var(--brand-primary); color:#fff; font-weight:700; font-size:13.5px; cursor:pointer;">
+
+          Create Account
+
+        </button>
+
+        <button type="button" id="tabBtnLogin" onclick="switchAuthMode('signin')" style="flex:1; padding:10px; background:none; border:none; border-bottom:2px solid transparent; color:var(--text-muted); font-weight:600; font-size:13.5px; cursor:pointer;">
+
+          Sign In
+
+        </button>
+
+      </div>
+
+
+
+      <!-- Form Error Alert Box -->
+
+      <div id="authErrorAlert" style="display:none; padding:10px 14px; margin-bottom:16px; background:rgba(239, 68, 68, 0.15); border:1px solid rgba(239, 68, 68, 0.4); border-radius:var(--radius-sm); color:#fca5a5; font-size:12.5px;"></div>
+
+
+
+      <!-- Auth Form -->
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)">
+
+        <!-- Name Field (Register only) -->
+
+        <div class="form-group" id="groupFullName" style="margin-bottom:14px;">
+
+          <label style="display:block; font-size:12px; font-weight:700; color:var(--text-secondary); margin-bottom:6px;">Full Legal Name</label>
+
+          <input type="text" id="authFullName" class="form-control" placeholder="e.g. Rahul Sharma" style="width:100%; padding:10px 12px; border-radius:var(--radius-sm); border:1px solid var(--border-focus); background:var(--bg-primary); color:#fff; font-size:13.5px;" required>
+
+        </div>
+
+
+
+        <!-- Email Field -->
+
+        <div class="form-group" style="margin-bottom:14px;">
+
+          <label style="display:block; font-size:12px; font-weight:700; color:var(--text-secondary); margin-bottom:6px;">Email Address</label>
+
+          <input type="email" id="authEmail" class="form-control" placeholder="e.g. candidate@example.com" style="width:100%; padding:10px 12px; border-radius:var(--radius-sm); border:1px solid var(--border-focus); background:var(--bg-primary); color:#fff; font-size:13.5px;" required>
+
+        </div>
+
+
+
+        <!-- Password Field -->
+
+        <div class="form-group" style="margin-bottom:20px;">
+
+          <label style="display:block; font-size:12px; font-weight:700; color:var(--text-secondary); margin-bottom:6px;">Password (Min 6 characters)</label>
+
+          <input type="password" id="authPassword" class="form-control" placeholder="••••••••" style="width:100%; padding:10px 12px; border-radius:var(--radius-sm); border:1px solid var(--border-focus); background:var(--bg-primary); color:#fff; font-size:13.5px;" required minlength="6">
+
+        </div>
+
+
+
+        <!-- Submit Button -->
+
+        <button type="submit" id="authSubmitBtn" class="btn btn-primary" style="width:100%; padding:12px; font-weight:800; font-size:14.5px; border-radius:var(--radius-sm); background:linear-gradient(135deg, #6366f1 0%, #a855f7 100%); cursor:pointer;">
+
+          Create Account &amp; Continue ➔
+
+        </button>
+
+      </form>
+
+
+
+      <!-- Toggle Help Link -->
+
+      <div style="text-align:center; margin-top:16px; font-size:12px; color:var(--text-muted);">
+
+        <span id="authToggleHint">Already have an account?</span>
+
+        <button type="button" id="authToggleBtn" onclick="toggleAuthMode()" style="background:none; border:none; color:var(--brand-primary); font-weight:700; cursor:pointer; text-decoration:underline; margin-left:4px;">
+
+          Sign In
+
+        </button>
+
+      </div>
+
+
+
+    </div>
+
+  </div>
+
+
+
+  <!-- Footer -->
+
+  <footer class="landing-footer" role="contentinfo">
+
+    <div class="container">
+
+      <div class="footer-grid">
+
+        <div>
+
+          <div class="nav-brand">
+
+            <div class="brand-icon-box" style="width:34px; height:34px; font-size:16px;">⚡</div>
+
+            <span class="brand-text-title" style="font-size:17px;">AutoApply AI</span>
+
+          </div>
+
+          <p class="footer-desc">
+
+            Autonomous multi-portal job search and stealth application engine powered by Groq LLM intelligence and Playwright anti-bot automation.
+
+          </p>
+
+        </div>
+
+
+
+        <div class="footer-col">
+
+          <h5>Product</h5>
+
+          <ul>
+
+            <li><a href="#features">Features</a></li>
+
+            <li><a href="#how-it-works">How It Works</a></li>
+
+            <li><a href="#tutorials">Tutorials</a></li>
+
+            <li><a href="#pricing">Pricing</a></li>
+
+          </ul>
+
+        </div>
+
+
+
+        <div class="footer-col">
+
+          <h5>Platforms</h5>
+
+          <ul>
+
+            <li><a href="#features">Naukri.com</a></li>
+
+            <li><a href="#features">LinkedIn</a></li>
+
+            <li><a href="#features">Indeed &amp; Foundit</a></li>
+
+            <li><a href="#features">Shine &amp; Instahyre</a></li>
+
+          </ul>
+
+        </div>
+
+
+
+        <div class="footer-col">
+
+          <h5>Legal &amp; Privacy</h5>
+
+          <ul>
+
+            <li><a href="#faq">Privacy Policy</a></li>
+
+            <li><a href="#faq">Terms of Service</a></li>
+
+            <li><a href="#faq">Refund Policy</a></li>
+
+            <li><a href="#faq">Security Architecture</a></li>
+
+          </ul>
+
+        </div>
+
+      </div>
+
+
+
+      <div class="footer-bottom">
+
+        <div>&copy; 2026 AutoApply AI. All rights reserved. Built with anti-bot stealth and Groq LLM.</div>
+
+        <div style="display:flex; gap:16px;">
+
+          <span>Zero Data Selling</span>
+
+          <span>•</span>
+
+          <span>Encrypted Session Tokens</span>
+
+          <span>•</span>
+
+          <span>IST Daily Reset</span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </footer>
+
+
+
+  <script src="/static/js/landing.js"></script>
+
+</body>
+
+</html>
+

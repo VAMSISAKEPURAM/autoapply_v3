@@ -1,0 +1,2185 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>AutoApply AI - Multi-Platform Job Search & Autonomous Application Suite</title>
+
+  <meta name="description" content="AI-driven anti-bot job application agent for Naukri, LinkedIn, Foundit, Indeed, Shine, and Instahyre with Groq LLM relevance ranking.">
+
+  
+
+  <!-- Modern Typography (Plus Jakarta Sans & JetBrains Mono) -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  
+
+  <link rel="stylesheet" href="/static/css/style.css">
+
+  <!-- Razorpay Checkout Integration -->
+
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+</head>
+
+<body>
+
+  <div class="app-container">
+
+    
+
+    <!-- Top Navbar & Header Branding -->
+
+    <header class="navbar" role="banner">
+
+      <div class="brand-section">
+
+        <div class="brand-icon" aria-hidden="true">⚡</div>
+
+        <div class="brand-title">
+
+          <h1>AutoApply AI</h1>
+
+          <div class="brand-subtitle">
+
+            <span>Autonomous Stealth Job Agent</span>
+
+            <span>•</span>
+
+            <span style="color:var(--brand-secondary);">Groq LLM Powered</span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+
+      <div class="nav-badges">
+
+        <div class="status-badge subscription-badge" id="navSubscriptionBadge" onclick="openSubscriptionModal()" title="Subscription Plan & Application Quota (Click to Manage)">
+
+          <span class="sub-tier-pill" id="navPlanPill">Free Trial</span>
+
+          <div class="sub-quota-track" title="Applications Used">
+
+            <div class="sub-quota-bar" id="navQuotaBar" style="width: 0%;"></div>
+
+          </div>
+
+          <span class="sub-quota-text" id="navQuotaText">10/10 Left</span>
+
+        </div>
+
+        <div class="status-badge" id="engineStatusBadge" title="Automation Engine State">
+
+          <span class="pulse-dot" id="enginePulseDot"></span>
+
+          <span id="engineStatusText">Engine Ready</span>
+
+        </div>
+
+        <div class="status-badge" id="topMasterDaemonBadge" title="Master 24/7 Daemon Status">
+
+          <span class="pulse-dot" id="topDaemonDot"></span>
+
+          <span id="topDaemonText">Master Daemon: Idle</span>
+
+        </div>
+
+        <div class="status-badge" id="currentActionBadge" style="display:none; color:var(--accent-amber); border-color:var(--accent-amber);">
+
+          <span>Active Task</span>
+
+        </div>
+
+        <div class="status-badge" style="color:var(--accent-cyan);" id="navTotalJobsCount">
+
+          475+ Jobs Tracked
+
+        </div>
+
+      </div>
+
+
+
+      <div class="header-actions">
+        <a href="/landing" class="btn btn-secondary btn-sm" title="View Public SaaS Landing Page" style="text-decoration:none;">
+          🌐 Public Landing
+        </a>
+        <button class="btn btn-outline-gradient btn-sm" id="btnNavbarUpgradePro" onclick="openProUpgradeModal()" title="Upgrade to Pro Unlimited for ₹1.00">
+          ⚡ Upgrade to Pro (₹1)
+        </button>
+        <button class="btn btn-secondary btn-sm" onclick="openSubscriptionModal()" title="View Subscription Plans & License">
+          💎 Plans & Quota
+        </button>
+        <a href="/api/export/excel" class="btn btn-secondary btn-sm" download title="Download Excel Application Report">
+          📥 Download Excel
+        </a>
+        <button class="btn btn-secondary btn-sm" onclick="logoutUser()" title="Sign Out of Session">
+          🚪 Sign Out
+        </button>
+        <button class="btn btn-primary btn-sm" onclick="triggerAgentAction('run')" title="Run End-to-End Pipeline">
+          🚀 Run Full Pipeline
+        </button>
+      </div>
+
+    </header>
+
+
+
+    <!-- Guided Onboarding / 3-Step Setup Wizard Banner -->
+
+    <div class="setup-stepper-banner" role="region" aria-label="Setup Steps">
+
+      <div class="stepper-step active" id="stepIndicator1" onclick="switchToTab('tab-profile')" title="Go to Step 1: Candidate Profile & Resume">
+
+        <div class="stepper-num" id="stepNum1">1</div>
+
+        <div class="step-info">
+
+          <span class="step-title">Step 1: Profile & Resume</span>
+
+          <span class="step-desc">Enter details, CTC, target roles & upload resume</span>
+
+        </div>
+
+      </div>
+
+      <div class="stepper-arrow">➔</div>
+
+      <div class="stepper-step" id="stepIndicator2" onclick="switchToTab('tab-platforms')" title="Go to Step 2: Connect Platform Accounts">
+
+        <div class="stepper-num" id="stepNum2">2</div>
+
+        <div class="step-info">
+
+          <span class="step-title">Step 2: Connect Platforms</span>
+
+          <span class="step-desc">1-Click interactive login to job portals</span>
+
+        </div>
+
+      </div>
+
+      <div class="stepper-arrow">➔</div>
+
+      <div class="stepper-step" id="stepIndicator3" onclick="switchToTab('tab-control')" title="Go to Step 3: Run Agent & Watch Live">
+
+        <div class="stepper-num" id="stepNum3">3</div>
+
+        <div class="step-info">
+
+          <span class="step-title">Step 3: Run Agent</span>
+
+          <span class="step-desc">Autonomous apply & live execution console</span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- Main Navigation Tabs -->
+
+    <nav class="tab-navigation" role="navigation" aria-label="Main Navigation">
+
+      <button class="tab-btn active" data-tab="tab-profile" id="tabNavProfile">
+
+        <span>① Candidate Profile & Resume</span>
+
+        <span class="tab-badge">Step 1</span>
+
+      </button>
+
+      <button class="tab-btn" data-tab="tab-platforms" id="tabNavPlatforms">
+
+        <span>② Platforms & Accounts</span>
+
+        <span class="tab-badge" id="navPlatformBadge">Step 2</span>
+
+      </button>
+
+      <button class="tab-btn" data-tab="tab-control" id="tabNavControl">
+
+        <span>③ Run Agent & Logs</span>
+
+        <span class="tab-badge">Step 3</span>
+
+      </button>
+
+      <button class="tab-btn" data-tab="tab-jobs" id="tabNavJobs">
+
+        <span>📊 Application Tracker</span>
+
+        <span class="tab-badge" id="badgeJobsCount">Live DB</span>
+
+      </button>
+
+    </nav>
+
+
+
+    <!-- TAB 1: CANDIDATE PROFILE & RESUME HUB -->
+
+    <main>
+
+      <section class="tab-pane active" id="tab-profile">
+
+        <!-- Step 1 Guide Banner -->
+
+        <div class="guide-banner">
+
+          <div class="guide-icon">👋</div>
+
+          <div class="guide-content">
+
+            <div class="guide-title">Step 1 of 3: Enter Candidate Details & Upload Resume</div>
+
+            <div class="guide-text">
+
+              First time setting up? Enter your personal information, experience, preferred compensation, target job roles, and locations. Upload your resume or paste its plain text below. When finished, click <strong>"Save & Continue to Step 2 ➔"</strong>.
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+
+        <div class="grid-2">
+
+          
+
+          <!-- Column 1: Resume Upload & Intelligence -->
+
+          <div style="display:flex; flex-direction:column; gap:20px;">
+
+            <div class="card">
+
+              <div class="card-header">
+
+                <div>
+
+                  <div class="card-title">
+
+                    <i>📄</i> Resume Upload & Neural Parser
+
+                  </div>
+
+                  <div class="card-subtitle">Upload your latest resume to automatically match jobs and score LLM relevance</div>
+
+                </div>
+
+              </div>
+
+
+
+              <!-- Drag and Drop Dropzone -->
+
+              <div class="dropzone" id="resumeDropzone">
+
+                <input type="file" id="resumeFileInput" class="dropzone-file-input" accept=".pdf,.docx,.txt">
+
+                <div class="dropzone-icon">📤</div>
+
+                <div class="dropzone-title" id="dropzoneTitle">Drag & Drop Resume (PDF, DOCX, TXT)</div>
+
+                <div class="dropzone-subtitle">or click to browse from computer (Automatically updates config/resume.txt)</div>
+
+              </div>
+
+
+
+              <!-- Parsed Insights Preview Card -->
+
+              <div style="margin-top:20px; padding:16px; background:var(--bg-surface-elevated); border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
+
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+
+                  <span style="font-weight:700; font-size:13.5px; color:var(--text-main);">Parsed Candidate Insights</span>
+
+                  <span class="status-pill status-applied" id="metaParsedExp">2.7 Yrs Exp</span>
+
+                </div>
+
+                
+
+                <div style="font-size:14px; font-weight:700; color:#fff; margin-bottom:6px;" id="metaParsedName">
+
+                  SAKEPURAM VAMSI
+
+                </div>
+
+                <div style="font-size:12px; color:var(--text-secondary); line-height:1.5; margin-bottom:14px;" id="metaParsedSummary">
+
+                  GenAI Engineer & Data Scientist specializing in Python, RAG pipelines, LLMs, and Machine Learning.
+
+                </div>
+
+
+
+                <div style="font-size:12px; font-weight:600; color:var(--text-muted); margin-bottom:6px;">
+
+                  DETECTED SKILLS & KEYWORDS
+
+                </div>
+
+                <div class="tags-container" id="parsedSkillsCloud">
+
+                  <!-- Skill pills injected dynamically -->
+
+                </div>
+
+              </div>
+
+
+
+              <!-- Collapsible Resume Text Editor -->
+
+              <div style="margin-top:20px;">
+
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+
+                  <span class="form-label" style="margin-bottom:0;">Plain Text Resume (config/resume.txt)</span>
+
+                  <button class="btn btn-secondary btn-sm" id="saveResumeTextBtn">Save Changes</button>
+
+                </div>
+
+                <textarea id="resumeTextArea" class="form-control" placeholder="Paste or view your resume content here..." spellcheck="false"></textarea>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+
+          <!-- Column 2: Candidate Profile & Application Preferences -->
+
+          <div style="display:flex; flex-direction:column; gap:20px;">
+
+            <div class="card">
+
+              <div class="card-header">
+
+                <div>
+
+                  <div class="card-title">
+
+                    <i>🎯</i> Application Filters & Preferences
+
+                  </div>
+
+                  <div class="card-subtitle">Define target experience, preferred salary, locations, and recruiter answers</div>
+
+                </div>
+
+              </div>
+
+
+
+              <!-- Section: Experience -->
+
+              <div class="form-group" style="padding-bottom:16px; border-bottom:1px solid var(--border-subtle);">
+
+                <div class="form-label">
+
+                  <span>Candidate Total Experience</span>
+
+                  <span class="hint">Synced with resume fit scoring</span>
+
+                </div>
+
+                <div class="range-container">
+
+                  <input type="range" id="candExpSlider" class="range-slider" min="0" max="15" step="0.1" value="2.7">
+
+                  <div class="range-value" id="candExpVal">2.7 Yrs</div>
+
+                </div>
+
+
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:14px;">
+
+                  <div>
+
+                    <div class="form-label">Min Experience Filter</div>
+
+                    <div class="range-container">
+
+                      <input type="range" id="filterExpMinSlider" class="range-slider" min="0" max="10" step="1" value="0">
+
+                      <div class="range-value" id="filterExpMinVal" style="min-width:55px;">0 Yrs</div>
+
+                    </div>
+
+                  </div>
+
+                  <div>
+
+                    <div class="form-label">Max Experience Filter</div>
+
+                    <div class="range-container">
+
+                      <input type="range" id="filterExpMaxSlider" class="range-slider" min="1" max="99" step="1" value="99">
+
+                      <div class="range-value" id="filterExpMaxVal" style="min-width:55px;">99 Yrs</div>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+
+
+                <div style="display:flex; gap:16px; margin-top:12px;">
+
+                  <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; cursor:pointer; color:var(--text-secondary);">
+
+                    <input type="checkbox" id="checkFresher" checked> Include Fresher / Entry-Level (0-2 Yrs)
+
+                  </label>
+
+                  <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; cursor:pointer; color:var(--text-secondary);">
+
+                    <input type="checkbox" id="checkStrictExp"> Strict Experience Matching
+
+                  </label>
+
+                </div>
+
+              </div>
+
+
+
+              <!-- Section: Preferred Locations -->
+
+              <div class="form-group" style="padding-bottom:16px; border-bottom:1px solid var(--border-subtle);">
+
+                <div class="form-label">
+
+                  <span>Preferred Job Locations</span>
+
+                  <span class="hint">Multi-location search priority</span>
+
+                </div>
+
+                <div class="tags-container" id="locationTagsContainer">
+
+                  <!-- Tag pills rendered by JS -->
+
+                </div>
+
+                <div class="tag-input-group">
+
+                  <input type="text" id="customLocationInput" class="form-control" placeholder="Add location (e.g. Pune, Mumbai, Noida)...">
+
+                  <button type="button" class="btn btn-secondary btn-sm" id="addLocationBtn">+ Add</button>
+
+                </div>
+
+                <div style="display:flex; gap:16px; margin-top:12px;">
+
+                  <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; cursor:pointer; color:var(--text-secondary);">
+
+                    <input type="checkbox" id="checkPrioritizeRemote" checked> Prioritize Remote Roles (Highest Weight)
+
+                  </label>
+
+                  <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; cursor:pointer; color:var(--text-secondary);">
+
+                    <input type="checkbox" id="checkStrictLocation"> Strict City Only
+
+                  </label>
+
+                </div>
+
+              </div>
+
+
+
+              <!-- Section: Preferred Salary & CTC -->
+
+              <div class="form-group" style="padding-bottom:16px; border-bottom:1px solid var(--border-subtle);">
+
+                <div class="form-label">
+
+                  <span>Preferred & Current Compensation</span>
+
+                  <span class="hint">Auto-answers recruiter CTC questions</span>
+
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;">
+
+                  <div>
+
+                    <label class="form-label" style="font-size:12px;">Expected CTC (LPA)</label>
+
+                    <input type="number" id="candExpectedSalary" class="form-control" step="0.5" value="12.0" placeholder="e.g. 12.0">
+
+                  </div>
+
+                  <div>
+
+                    <label class="form-label" style="font-size:12px;">Current CTC (LPA)</label>
+
+                    <input type="number" id="candCurrentSalary" class="form-control" step="0.5" value="6.5" placeholder="e.g. 6.5">
+
+                  </div>
+
+                  <div>
+
+                    <label class="form-label" style="font-size:12px;">Min Acceptable (LPA)</label>
+
+                    <input type="number" id="candMinSalary" class="form-control" step="0.5" value="10.0" placeholder="e.g. 10.0">
+
+                  </div>
+
+                </div>
+
+              </div>
+
+
+
+              <!-- Section: Target Roles & Notice Period -->
+
+              <div class="form-group" style="padding-bottom:16px; border-bottom:1px solid var(--border-subtle);">
+
+                <div class="form-label">
+
+                  <span>Target Roles & Keywords</span>
+
+                  <span class="hint">Filtered job domains</span>
+
+                </div>
+
+                <div class="tags-container" id="roleTagsContainer">
+
+                  <!-- Tag pills rendered by JS -->
+
+                </div>
+
+                <div class="tag-input-group">
+
+                  <input type="text" id="customRoleInput" class="form-control" placeholder="Add target title (e.g. Python AI Developer)...">
+
+                  <button type="button" class="btn btn-secondary btn-sm" id="addRoleBtn">+ Add</button>
+
+                </div>
+
+
+
+                <div style="margin-top:14px;">
+
+                  <label class="form-label">Notice Period (Days)</label>
+
+                  <select id="candNotice" class="form-control">
+
+                    <option value="0">Immediate Joiner (0 Days)</option>
+
+                    <option value="15" selected>15 Days</option>
+
+                    <option value="30">30 Days (1 Month)</option>
+
+                    <option value="60">60 Days (2 Months)</option>
+
+                    <option value="90">90 Days (3 Months)</option>
+
+                  </select>
+
+                </div>
+
+              </div>
+
+
+
+              <!-- Section: Candidate Contact Information -->
+
+              <div class="form-group">
+
+                <div class="form-label">
+
+                  <span>Contact & Professional Links</span>
+
+                  <span class="hint">Used for auto-filling application forms</span>
+
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+
+                  <div>
+
+                    <input type="text" id="candName" class="form-control" placeholder="Full Legal Name" value="SAKEPURAM VAMSI">
+
+                  </div>
+
+                  <div>
+
+                    <input type="email" id="candEmail" class="form-control" placeholder="Primary Email" value="sakepuramvamsi@gmail.com">
+
+                  </div>
+
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+
+                  <div>
+
+                    <input type="text" id="candPhone" class="form-control" placeholder="Phone (+91...)" value="+91-7794048137">
+
+                  </div>
+
+                  <div>
+
+                    <input type="url" id="candLinkedin" class="form-control" placeholder="LinkedIn Profile URL" value="https://linkedin.com/in/sakepuramvamsi">
+
+                  </div>
+
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+
+                  <div>
+
+                    <input type="url" id="candGithub" class="form-control" placeholder="GitHub Profile URL" value="https://github.com/VAMSISAKEPURAM">
+
+                  </div>
+
+                  <div>
+
+                    <input type="url" id="candPortfolio" class="form-control" placeholder="Portfolio Website" value="https://github.com/VAMSISAKEPURAM">
+
+                  </div>
+
+                </div>
+
+              </div>
+
+
+
+              <div style="display:flex; gap:12px; margin-top:18px;">
+
+                <button type="button" class="btn btn-secondary" id="saveProfileBtn" style="flex:1;">
+
+                  💾 Save Details
+
+                </button>
+
+                <button type="button" class="btn btn-secondary" id="btnReviewProfile" style="flex:1; font-weight:700; border-color:var(--brand-primary); color:var(--brand-primary);">
+
+                  👁️ Review Details
+
+                </button>
+
+                <button type="button" class="btn btn-primary btn-lg" id="btnSaveAndGoStep2" style="flex:2; font-weight:700;">
+
+                  Save &amp; Continue to Step 2 ➔
+
+                </button>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+
+        </div>
+
+      </section>
+
+
+
+      <!-- TAB 2: HIRING PLATFORMS & ANTI-BOT ENGINE -->
+
+      <section class="tab-pane" id="tab-platforms">
+
+        <!-- Step 2 Guide Banner -->
+
+        <div class="guide-banner">
+
+          <div class="guide-icon">🔑</div>
+
+          <div class="guide-content">
+
+            <div class="guide-title">Step 2 of 3: Login to Your Job Search Accounts</div>
+
+            <div class="guide-text">
+
+              Click <strong>"Launch Login"</strong> on each platform you want to use (Naukri, LinkedIn, Indeed, Foundit, Shine, Instahyre). A visible browser window will open for you to solve any OTP or CAPTCHA. Once logged in, your session is saved securely. When ready, click <strong>"Continue to Step 3: Run Agent"</strong>.
+
+            </div>
+
+          </div>
+
+          <div style="align-self:center;">
+
+            <span class="status-pill status-applied" id="platformsConnectedCounter">0 of 6 Connected</span>
+
+          </div>
+
+        </div>
+
+
+
+        <div style="display:flex; flex-direction:column; gap:24px;">
+
+          
+
+          <!-- Hiring Platforms Switchboard -->
+
+          <div class="card">
+
+            <div class="card-header">
+
+              <div>
+
+                <div class="card-title">
+
+                  <i>🌐</i> Multi-Platform Session Connectivity Switchboard
+
+                </div>
+
+                <div class="card-subtitle">Manage persistent human sessions and launch 1-click interactive logins</div>
+
+              </div>
+
+            </div>
+
+
+
+            <div class="grid-3" id="platformsGrid">
+
+              <!-- Dynamically rendered platform cards -->
+
+            </div>
+
+          </div>
+
+
+
+          <!-- AI Relevance & Anti-Bot Automation Settings -->
+
+          <div class="grid-2">
+
+            
+
+            <div class="card">
+
+              <div class="card-header">
+
+                <div>
+
+                  <div class="card-title">
+
+                    <i>🧠</i> Groq LLM Intelligence Settings
+
+                  </div>
+
+                  <div class="card-subtitle">Relevance fit score threshold & LLM reasoning engine</div>
+
+                </div>
+
+              </div>
+
+
+
+              <div class="form-group">
+
+                <div class="form-label">
+
+                  <span>Groq LLM Model</span>
+
+                </div>
+
+                <select id="llmModelSelect" class="form-control">
+
+                  <option value="qwen/qwen3.8-27b" selected>Qwen 3.8-27b (Fast & Precise Screening)</option>
+
+                  <option value="llama-3.3-70b-versatile">Llama 3.3 70B Versatile (Deep Fit Analysis)</option>
+
+                  <option value="llama-3.1-8b-instant">Llama 3.1 8B Instant (Ultra Fast)</option>
+
+                </select>
+
+              </div>
+
+
+
+              <div class="form-group">
+
+                <div class="form-label">
+
+                  <span>Minimum Resume Fit Score to Apply</span>
+
+                  <span class="hint">Jobs below this score are skipped</span>
+
+                </div>
+
+                <div class="range-container">
+
+                  <input type="range" id="minScoreSlider" class="range-slider" min="50" max="95" step="1" value="75">
+
+                  <div class="range-value" id="minScoreVal">75%</div>
+
+                </div>
+
+              </div>
+
+
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+
+                <div class="form-group">
+
+                  <div class="form-label">Max Applications / Run</div>
+
+                  <input type="number" id="maxAppsRun" class="form-control" value="20" min="1" max="100">
+
+                </div>
+
+                <div class="form-group">
+
+                  <div class="form-label">Scrape Pages / Keyword</div>
+
+                  <input type="number" id="maxPagesRun" class="form-control" value="2" min="1" max="10">
+
+                </div>
+
+              </div>
+
+
+
+              <div class="form-group">
+
+                <div class="form-label">Max Job Posting Age (Days)</div>
+
+                <input type="number" id="maxJobAgeDays" class="form-control" value="30" min="1" max="90">
+
+              </div>
+
+            </div>
+
+
+
+            <!-- Stealth & Anti-Detection Controls -->
+
+            <div class="card">
+
+              <div class="card-header">
+
+                <div>
+
+                  <div class="card-title">
+
+                    <i>🛡️</i> Stealth & Anti-Bot Protections
+
+                  </div>
+
+                  <div class="card-subtitle">Human jitter simulation, execution visibility, and dry-run guard</div>
+
+                </div>
+
+              </div>
+
+
+
+              <div class="toggle-wrapper">
+
+                <div class="toggle-info">
+
+                  <span class="toggle-title">Headless Mode</span>
+
+                  <span class="toggle-desc">Turn OFF to watch real Chromium browser actions in real-time</span>
+
+                </div>
+
+                <label class="switch">
+
+                  <input type="checkbox" id="execHeadless">
+
+                  <span class="switch-slider"></span>
+
+                </label>
+
+              </div>
+
+
+
+              <div class="toggle-wrapper">
+
+                <div class="toggle-info">
+
+                  <span class="toggle-title">Dry-Run Simulation Mode</span>
+
+                  <span class="toggle-desc">Stage and score forms without clicking the final submit button</span>
+
+                </div>
+
+                <label class="switch">
+
+                  <input type="checkbox" id="execDryRun">
+
+                  <span class="switch-slider"></span>
+
+                </label>
+
+              </div>
+
+
+
+              <div class="toggle-wrapper">
+
+                <div class="toggle-info">
+
+                  <span class="toggle-title">Interactive Approval Checkpoint</span>
+
+                  <span class="toggle-desc">Require user confirmation in CLI before form submission</span>
+
+                </div>
+
+                <label class="switch">
+
+                  <input type="checkbox" id="execApproval">
+
+                  <span class="switch-slider"></span>
+
+                </label>
+
+              </div>
+
+
+
+              <div class="form-group" style="margin-top:16px;">
+
+                <div class="form-label">
+
+                  <span>Random Jitter Delay Between Actions (Seconds)</span>
+
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+
+                  <div class="range-container">
+
+                    <input type="range" id="minDelaySlider" class="range-slider" min="1.0" max="10.0" step="0.5" value="3.5">
+
+                    <div class="range-value" id="minDelayVal" style="min-width:55px;">3.5s</div>
+
+                  </div>
+
+                  <div class="range-container">
+
+                    <input type="range" id="maxDelaySlider" class="range-slider" min="2.0" max="15.0" step="0.5" value="7.0">
+
+                    <div class="range-value" id="maxDelayVal" style="min-width:55px;">7.0s</div>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+
+
+              <div style="margin-top:20px;">
+
+                <button type="button" class="btn btn-secondary" id="saveEngineBtn" style="width:100%;">
+
+                  Save Engine Settings
+
+                </button>
+
+              </div>
+
+            </div>
+
+
+
+          </div>
+
+
+
+          <!-- Step 2 Footer Navigation -->
+
+          <div class="stepper-footer-nav">
+
+            <button type="button" class="btn btn-secondary" id="btnBackToStep1">
+
+              ⬅ Back to Step 1: Profile
+
+            </button>
+
+            <button type="button" class="btn btn-primary btn-lg" id="btnGoToStep3" style="font-weight:700;">
+
+              Continue to Step 3: Run Agent ➔
+
+            </button>
+
+          </div>
+
+
+
+        </div>
+
+      </section>
+
+
+
+      <!-- TAB 3: CONTROL DECK & LIVE LOGS -->
+
+      <section class="tab-pane" id="tab-control">
+
+        <!-- Step 3 Guide Banner -->
+
+        <div class="guide-banner" style="border-color: rgba(16, 185, 129, 0.35); background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(6, 182, 212, 0.05) 100%);">
+
+          <div class="guide-icon">🚀</div>
+
+          <div class="guide-content">
+
+            <div class="guide-title" style="color:var(--accent-emerald);">Step 3 of 3: Run the Agent & Monitor Applications</div>
+
+            <div class="guide-text">
+
+              You are ready! Click <strong>"Run Full Pipeline"</strong> below to scrape, score, and auto-apply across your connected platforms immediately, or launch the <strong>24/7 Master Agent</strong> for automated hourly cycles. Watch the live console terminal below.
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+
+        <div style="display:flex; flex-direction:column; gap:20px;">
+
+          
+
+          <!-- Quota Exceeded Warning Banner (Hidden by default, shown if quota runs out) -->
+
+          <div class="quota-warning-banner" id="tab3QuotaWarning">
+
+            <div style="display:flex; align-items:center; gap:12px;">
+
+              <span style="font-size:24px;">⚠️</span>
+
+              <div>
+
+                <div style="font-size:14px; font-weight:800; color:#fff;" id="tab3QuotaWarningTitle">
+
+                  Monthly Application Limit Reached
+
+                </div>
+
+                <div style="font-size:12.5px; color:#fecdd3;" id="tab3QuotaWarningDesc">
+
+                  You have used all applications for your current plan. Upgrade or activate a license to continue autonomous applying.
+
+                </div>
+
+              </div>
+
+            </div>
+
+            <button class="btn btn-primary btn-sm" onclick="openSubscriptionModal()" style="white-space:nowrap;">
+
+              Upgrade / Enter Key ➔
+
+            </button>
+
+          </div>
+
+
+
+          <!-- Master Agent 24/7 Autonomous Daemon Controller -->
+
+          <div class="card" style="border-color: rgba(168, 85, 247, 0.4); background: linear-gradient(135deg, rgba(26, 35, 58, 0.95) 0%, rgba(19, 26, 44, 0.95) 100%);">
+
+            <div class="card-header" style="margin-bottom:14px;">
+
+              <div>
+
+                <div class="card-title" style="color:#fff;">
+
+                  <i style="color:#d946ef;">⚡</i> 24/7 Master Agent Autonomous Daemon
+
+                </div>
+
+                <div class="card-subtitle" id="masterDaemonSubText">
+
+                  Continuous automated hourly pipeline: Scrape ➔ Groq LLM Score ➔ Stealth Apply ➔ Excel Tracking
+
+                </div>
+
+              </div>
+
+              <div style="display:flex; align-items:center; gap:10px;">
+
+                <span class="status-badge" id="masterDaemonStatusBadge" style="border-color:var(--brand-secondary); color:#e2e8f0;">
+
+                  <span class="pulse-dot" id="masterDaemonPulseDot"></span>
+
+                  <span id="masterDaemonStatusText">Daemon Idle</span>
+
+                </span>
+
+              </div>
+
+            </div>
+
+
+
+            <!-- Master Daemon Live Metrics -->
+
+            <div class="grid-4" style="margin-bottom:16px;">
+
+              <div style="padding:12px 14px; background:rgba(0,0,0,0.25); border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
+
+                <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Current Cycle Phase</div>
+
+                <div style="font-size:14.5px; font-weight:800; color:var(--accent-cyan); margin-top:2px;" id="daemonPhaseText">Idle</div>
+
+              </div>
+
+              <div style="padding:12px 14px; background:rgba(0,0,0,0.25); border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
+
+                <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Interval Schedule</div>
+
+                <div style="font-size:14.5px; font-weight:800; color:#fff; margin-top:2px;" id="daemonIntervalText">Every 1 Hour</div>
+
+              </div>
+
+              <div style="padding:12px 14px; background:rgba(0,0,0,0.25); border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
+
+                <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Next Scheduled Run</div>
+
+                <div style="font-size:14.5px; font-weight:800; color:var(--accent-amber); margin-top:2px;" id="daemonNextRunText">—</div>
+
+              </div>
+
+              <div style="padding:12px 14px; background:rgba(0,0,0,0.25); border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
+
+                <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Cycles Completed</div>
+
+                <div style="font-size:14.5px; font-weight:800; color:var(--accent-emerald); margin-top:2px;" id="daemonCompletedCyclesText">0</div>
+
+              </div>
+
+            </div>
+
+
+
+            <!-- Master Daemon Actions -->
+
+            <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+
+              <button class="btn btn-primary" id="btnStartMasterDaemon">
+
+                ▶ Start 24/7 Master Agent
+
+              </button>
+
+              <button class="btn btn-secondary" id="btnTriggerCycleNow">
+
+                ⚡ Trigger Cycle Now
+
+              </button>
+
+              <button class="btn btn-danger btn-sm" id="btnStopMasterDaemon">
+
+                ⏹ Stop Master Daemon
+
+              </button>
+
+            </div>
+
+          </div>
+
+
+
+          <!-- Quick Action Deck -->
+
+          <div class="card">
+
+            <div class="card-header">
+
+              <div>
+
+                <div class="card-title">
+
+                  <i>🎮</i> Automation Control Deck
+
+                </div>
+
+                <div class="card-subtitle">Trigger multi-platform workflows or run modular pipelines</div>
+
+              </div>
+
+              <button class="btn btn-danger btn-sm" id="btnStopAgent">
+
+                ⏹ Stop Running Process
+
+              </button>
+
+            </div>
+
+
+
+
+
+            <div class="grid-4">
+
+              <div style="padding:16px; background:var(--bg-surface-elevated); border-radius:var(--radius-md); border:1px solid var(--border-subtle); display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+
+                <div>
+
+                  <div style="font-weight:700; font-size:15px; color:#fff;">🚀 End-to-End Pipeline</div>
+
+                  <div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">
+
+                    Executes Scrape, LLM Relevance Scoring, and Auto-Apply across all enabled platforms.
+
+                  </div>
+
+                </div>
+
+                <button class="btn btn-primary btn-sm" id="btnRunAll">Run Full Agent</button>
+
+              </div>
+
+
+
+              <div style="padding:16px; background:var(--bg-surface-elevated); border-radius:var(--radius-md); border:1px solid var(--border-subtle); display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+
+                <div>
+
+                  <div style="font-weight:700; font-size:15px; color:var(--accent-cyan);">🔍 Scrape Postings</div>
+
+                  <div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">
+
+                    Searches portals for target roles in specified locations and populates database.
+
+                  </div>
+
+                </div>
+
+                <button class="btn btn-secondary btn-sm" id="btnScrape">Scrape Jobs Only</button>
+
+              </div>
+
+
+
+              <div style="padding:16px; background:var(--bg-surface-elevated); border-radius:var(--radius-md); border:1px solid var(--border-subtle); display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+
+                <div>
+
+                  <div style="font-weight:700; font-size:15px; color:var(--brand-secondary);">🧠 Groq LLM Scoring</div>
+
+                  <div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">
+
+                    Compares unscored jobs against resume.txt and generates 0-100 fit scores with justification.
+
+                  </div>
+
+                </div>
+
+                <button class="btn btn-secondary btn-sm" id="btnRank">Score & Rank Only</button>
+
+              </div>
+
+
+
+              <div style="padding:16px; background:var(--bg-surface-elevated); border-radius:var(--radius-md); border:1px solid var(--border-subtle); display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+
+                <div>
+
+                  <div style="font-weight:700; font-size:15px; color:var(--accent-emerald);">📝 Auto Apply</div>
+
+                  <div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">
+
+                    Submits applications for jobs meeting minimum score threshold and records to Excel.
+
+                  </div>
+
+                </div>
+
+                <button class="btn btn-success btn-sm" id="btnApply">Apply to Qualified</button>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+
+          <!-- Real-Time Console Terminal -->
+
+          <div class="terminal-window">
+
+            <div class="terminal-header">
+
+              <div class="terminal-dots">
+
+                <span class="terminal-dot dot-red"></span>
+
+                <span class="terminal-dot dot-yellow"></span>
+
+                <span class="terminal-dot dot-green"></span>
+
+              </div>
+
+              <div class="terminal-title">live_execution_console.log</div>
+
+              <div style="display:flex; align-items:center; gap:12px;">
+
+                <label style="font-size:11.5px; color:var(--text-muted); display:flex; align-items:center; gap:6px; cursor:pointer;">
+
+                  <input type="checkbox" id="chkAutoScroll" checked> Auto-Scroll
+
+                </label>
+
+                <button class="btn btn-secondary btn-sm" id="btnClearLogs" style="padding:4px 10px; font-size:11px;">
+
+                  Clear
+
+                </button>
+
+              </div>
+
+            </div>
+
+            <div class="terminal-body" id="terminalLogsBody">
+
+              <div class="log-line log-info">System initialized. Awaiting commands...</div>
+
+            </div>
+
+          </div>
+
+
+
+        </div>
+
+      </section>
+
+
+
+      <!-- TAB 4: APPLICATION TRACKER & DATA TABLE -->
+
+      <section class="tab-pane" id="tab-jobs">
+
+        <div style="display:flex; flex-direction:column; gap:20px;">
+
+          
+
+          <!-- Summary Metrics Cards -->
+
+          <div class="grid-4">
+
+            <div class="kpi-card">
+
+              <div class="kpi-label">Total Jobs Tracked</div>
+
+              <div class="kpi-value" id="statTotalJobs">0</div>
+
+              <div class="kpi-trend neutral">Across 6 Platforms</div>
+
+            </div>
+
+            <div class="kpi-card">
+
+              <div class="kpi-label">Successfully Applied</div>
+
+              <div class="kpi-value" style="color:var(--accent-emerald);" id="statAppliedJobs">0</div>
+
+              <div class="kpi-trend positive">Atomic Excel Logged</div>
+
+            </div>
+
+            <div class="kpi-card">
+
+              <div class="kpi-label">Scored & Qualified</div>
+
+              <div class="kpi-value" style="color:var(--brand-secondary);" id="statScoredJobs">0</div>
+
+              <div class="kpi-trend neutral">Groq LLM Evaluated</div>
+
+            </div>
+
+            <div class="kpi-card">
+
+              <div class="kpi-label">Average Fit Score</div>
+
+              <div class="kpi-value" style="color:var(--accent-cyan);" id="statAvgScore">0%</div>
+
+              <div class="kpi-trend positive">Resume Relevance</div>
+
+            </div>
+
+          </div>
+
+
+
+          <!-- Jobs Data Table Card -->
+
+          <div class="card">
+
+            <div class="table-filter-bar">
+
+              <div class="filter-group">
+
+                <input type="text" id="jobSearchInput" class="form-control" style="width:260px;" placeholder="Search title, company, skills...">
+
+                
+
+                <select id="filterPlatform" class="form-control" style="width:140px;">
+
+                  <option value="all">All Platforms</option>
+
+                  <option value="naukri">Naukri.com</option>
+
+                  <option value="linkedin">LinkedIn</option>
+
+                  <option value="foundit">Foundit</option>
+
+                  <option value="indeed">Indeed</option>
+
+                  <option value="shine">Shine.com</option>
+
+                  <option value="instahyre">Instahyre</option>
+
+                </select>
+
+
+
+                <select id="filterStatus" class="form-control" style="width:140px;">
+
+                  <option value="all">All Statuses</option>
+
+                  <option value="applied">Applied</option>
+
+                  <option value="scored">Scored</option>
+
+                  <option value="scraped">Scraped</option>
+
+                  <option value="skipped">Skipped</option>
+
+                  <option value="failed">Failed</option>
+
+                </select>
+
+
+
+                <input type="number" id="filterScoreMin" class="form-control" style="width:120px;" placeholder="Min Score %" min="0" max="100">
+
+              </div>
+
+
+
+              <div>
+
+                <a href="/api/export/excel" class="btn btn-secondary btn-sm" download>
+
+                  📥 Export to Excel
+
+                </a>
+
+              </div>
+
+            </div>
+
+
+
+            <!-- Table -->
+
+            <div class="data-table-container">
+
+              <table class="data-table" aria-label="Job Postings Table">
+
+                <thead>
+
+                  <tr>
+
+                    <th>ID</th>
+
+                    <th>Platform</th>
+
+                    <th>Job Title & Company</th>
+
+                    <th>Location & Exp</th>
+
+                    <th>Fit Score</th>
+
+                    <th>Status</th>
+
+                    <th>Date</th>
+
+                    <th>Action</th>
+
+                  </tr>
+
+                </thead>
+
+                <tbody id="jobsTableBody">
+
+                  <!-- Populated dynamically -->
+
+                </tbody>
+
+              </table>
+
+            </div>
+
+
+
+            <!-- Pagination -->
+
+            <div class="pagination">
+
+              <span style="font-size:13px; color:var(--text-secondary);" id="pageInfoText">
+
+                Loading jobs...
+
+              </span>
+
+              <div style="display:flex; gap:8px;">
+
+                <button class="btn btn-secondary btn-sm" id="btnPagePrev">Previous</button>
+
+                <button class="btn btn-secondary btn-sm" id="btnPageNext">Next</button>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+
+        </div>
+
+      </section>
+
+
+
+    </main>
+
+
+
+  </div>
+
+
+
+  <!-- Job Details Modal Dialog -->
+
+  <div class="modal-overlay" id="jobModal" role="dialog" aria-modal="true" aria-labelledby="modalJobTitle">
+
+    <div class="modal-card">
+
+      <div class="modal-header">
+
+        <div>
+
+          <div style="font-size:18px; font-weight:800; color:#fff;" id="modalJobTitle">Job Details</div>
+
+          <div style="font-size:12.5px; color:var(--text-secondary); margin-top:2px;" id="modalJobCompany">Company & Platform</div>
+
+        </div>
+
+        <button class="btn btn-secondary btn-sm" id="modalCloseBtn" style="padding:4px 10px;">✕</button>
+
+      </div>
+
+      
+
+      <div class="modal-body">
+
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+
+          <span class="score-badge score-high" id="modalFitScore">Fit Score: 85/100</span>
+
+        </div>
+
+
+
+        <div style="margin-bottom:18px; padding:14px; background:var(--bg-surface-elevated); border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
+
+          <div style="font-size:12px; font-weight:700; color:var(--brand-secondary); margin-bottom:4px;">
+
+            GROQ LLM FIT JUSTIFICATION
+
+          </div>
+
+          <div style="font-size:13px; color:#cbd5e1; line-height:1.6;" id="modalRationale">
+
+            Analysis justification here...
+
+          </div>
+
+        </div>
+
+
+
+        <!-- Screening QA if available -->
+
+        <div id="modalQABox" style="display:none; margin-bottom:18px; padding:14px; background:rgba(99, 102, 241, 0.05); border-radius:var(--radius-md); border:1px solid rgba(99, 102, 241, 0.2);">
+
+          <div style="font-size:12px; font-weight:700; color:var(--accent-cyan); margin-bottom:6px;">
+
+            ANSWERED SCREENING QUESTIONS
+
+          </div>
+
+          <pre style="font-family:inherit; font-size:12px; color:#e2e8f0; white-space:pre-wrap;" id="modalQAContent"></pre>
+
+        </div>
+
+
+
+        <!-- Application Screenshot if available -->
+
+        <div id="modalScreenshotBox" style="display:none; margin-bottom:18px;">
+
+          <div style="font-size:12px; font-weight:700; color:var(--accent-emerald); margin-bottom:8px;">
+
+            CAPTURED APPLICATION SCREENSHOT
+
+          </div>
+
+          <div style="border-radius:var(--radius-md); overflow:hidden; border:1px solid var(--border-subtle); max-height:350px; overflow-y:auto;">
+
+            <img id="modalScreenshotImg" src="" alt="Application Confirmation" style="width:100%; display:block;">
+
+          </div>
+
+        </div>
+
+
+
+        <div>
+
+          <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:6px;">
+
+            FULL JOB DESCRIPTION
+
+          </div>
+
+          <div style="font-size:12.5px; color:var(--text-secondary); line-height:1.6; white-space:pre-wrap; max-height:220px; overflow-y:auto; padding:12px; background:var(--bg-primary); border-radius:var(--radius-sm);" id="modalDescription">
+
+            Job description text...
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+
+      <div class="modal-footer">
+
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" id="modalJobLink">
+
+          🔗 Open Original Job Listing
+
+        </a>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- Subscription & License Management Modal Dialog -->
+
+  <div class="modal-overlay" id="subscriptionModal" role="dialog" aria-modal="true" aria-labelledby="subModalTitle">
+
+    <div class="modal-card subscription-modal-card">
+
+      <div class="modal-header">
+
+        <div>
+
+          <div style="font-size:20px; font-weight:800; color:#fff; display:flex; align-items:center; gap:8px;" id="subModalTitle">
+
+            <span>💎</span> Subscription & License Management
+
+          </div>
+
+          <div style="font-size:13px; color:var(--text-secondary); margin-top:3px;">
+
+            Monitor application quota, activate a subscription license key, or explore tiers.
+
+          </div>
+
+        </div>
+
+        <button class="btn btn-secondary btn-sm" id="subModalCloseBtn" onclick="closeSubscriptionModal()" style="padding:4px 10px;">✕</button>
+
+      </div>
+
+      
+
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:20px;">
+
+        
+
+        <!-- Current Plan & Quota Card -->
+
+        <div class="sub-current-card">
+
+          <div class="sub-current-header">
+
+            <div>
+
+              <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); font-weight:700;">CURRENT ACTIVE PLAN</div>
+
+              <div style="display:flex; align-items:center; gap:10px; margin-top:4px;">
+
+                <span class="sub-plan-badge" id="subCurrentPlanBadge">Free Trial</span>
+
+                <span style="font-size:13px; color:var(--text-secondary);" id="subCycleText">Monthly Cycle Active</span>
+
+              </div>
+
+            </div>
+
+            <div style="text-align:right;">
+
+              <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); font-weight:700;">APPLICATIONS QUOTA</div>
+
+              <div style="font-size:18px; font-weight:800; color:#fff; margin-top:2px;" id="subQuotaNumbers">
+
+                0 / 10 Used
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+
+          <!-- Large Visual Quota Bar -->
+
+          <div class="sub-meter-container">
+
+            <div class="sub-meter-track">
+
+              <div class="sub-meter-fill" id="subMeterFill" style="width: 0%;"></div>
+
+            </div>
+
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); margin-top:6px;">
+
+              <span id="subRemainingText">10 applications remaining</span>
+
+              <span id="subPercentText">0% utilized</span>
+
+            </div>
+
+          </div>
+
+
+
+          <!-- License Key Info & Cycle Reset Date -->
+
+          <div class="sub-meta-grid">
+
+            <div>
+
+              <span class="sub-meta-label">Active License Key:</span>
+
+              <span class="sub-meta-val" id="subMaskedKey">None (Free Trial Default)</span>
+
+            </div>
+
+            <div>
+
+              <span class="sub-meta-label">Cycle Renewal / Expiry:</span>
+
+              <span class="sub-meta-val" id="subExpiryDate">Monthly Auto-Reset</span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+
+        <!-- Instant Pro Upgrade Card (Razorpay ₹1 Test Amount) -->
+
+        <div class="card" style="padding:18px; background:linear-gradient(135deg, rgba(99, 102, 241, 0.18) 0%, rgba(168, 85, 247, 0.18) 100%); border:1px solid rgba(168, 85, 247, 0.5); border-radius:var(--radius-lg); box-shadow:0 8px 30px rgba(99, 102, 241, 0.15);">
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+
+            <div>
+
+              <div style="font-size:16px; font-weight:800; color:#fff; display:flex; align-items:center; gap:8px;">
+
+                <span>⚡ Upgrade to Pro Tier</span>
+
+                <span style="background:linear-gradient(135deg, #6366f1, #a855f7); color:#fff; font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px;">₹1.00 TEST AMOUNT</span>
+
+              </div>
+
+              <div style="font-size:12.5px; color:var(--text-secondary); margin-top:5px; max-width:440px;">
+
+                Gain unlimited daily job applications, priority 24/7 autonomous daemon, all 6 platform integrations, and verified Pro status.
+
+              </div>
+
+            </div>
+
+            <button type="button" class="btn btn-primary" id="btnModalPayPro" onclick="upgradeToProWithRazorpay()" style="background:linear-gradient(135deg, #6366f1 0%, #a855f7 100%); font-weight:700; padding:10px 18px; box-shadow:0 0 16px rgba(168, 85, 247, 0.4);">
+
+              💳 Pay ₹1.00 & Upgrade
+
+            </button>
+
+          </div>
+
+        </div>
+
+
+
+        <!-- License Key Activation Box -->
+
+        <div class="card" style="padding:16px; background:var(--bg-surface-elevated); border:1px solid var(--border-focus);">
+
+          <div style="font-weight:700; font-size:14px; color:#fff; margin-bottom:6px; display:flex; align-items:center; gap:8px;">
+
+            <span>🔑</span> Activate Subscription License Key
+
+          </div>
+
+          <div style="font-size:12.5px; color:var(--text-secondary); margin-bottom:12px;">
+
+            Purchased a license on LemonSqueezy / Gumroad or received a key? Enter it below for instant activation.
+
+          </div>
+
+          
+
+          <form id="licenseActivationForm" onsubmit="handleLicenseActivation(event)" style="display:flex; gap:10px; flex-wrap:wrap;">
+
+            <input type="text" id="licenseKeyInput" class="form-control" placeholder="e.g. DEV-PRO-2026 or AUTOAPPLY-PRO-XXXX-XXXX" style="flex:1; min-width:240px; font-family:'JetBrains Mono', monospace; text-transform:uppercase;" required>
+
+            <button type="submit" class="btn btn-primary" id="btnActivateLicense">
+
+              Activate License
+
+            </button>
+
+          </form>
+
+
+
+          <!-- Dev Keys Fast Testing Shortcuts -->
+
+          <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--border-subtle); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+
+            <div style="font-size:11.5px; color:var(--text-muted);">
+
+              🛠️ Developer / Offline Test Keys:
+
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+
+              <button type="button" class="btn btn-secondary btn-xs" onclick="useTestKey('DEV-STARTER-2026')" title="Test Starter Plan (50 apps)">
+
+                DEV-STARTER
+
+              </button>
+
+              <button type="button" class="btn btn-secondary btn-xs" onclick="useTestKey('DEV-PRO-2026')" title="Test Pro Plan (250 apps)">
+
+                DEV-PRO
+
+              </button>
+
+              <button type="button" class="btn btn-secondary btn-xs" onclick="useTestKey('DEV-UNLIMITED-2026')" title="Test Unlimited Plan">
+
+                DEV-UNLIMITED
+
+              </button>
+
+              <button type="button" class="btn btn-danger btn-xs" onclick="resetToTrial()" title="Reset back to Free Trial (10 apps)">
+
+                ↺ Reset Trial
+
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+
+        <!-- Available Plan Tiers Comparison -->
+
+        <div>
+
+          <div style="font-size:13px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:12px;">
+
+            Available Subscription Tiers
+
+          </div>
+
+          
+
+          <div class="plans-grid" id="subscriptionPlansGrid">
+
+            <!-- Dynamically populated by app.js -->
+
+          </div>
+
+        </div>
+
+
+
+      </div>
+
+
+
+      <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center;">
+
+        <div style="font-size:12px; color:var(--text-muted);">
+
+          🔒 Encrypted local license cache & offline grace period supported.
+
+        </div>
+
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeSubscriptionModal()">
+
+          Close
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- Dedicated Upgrade to Pro Plan Modal Dialog (Side-by-Side Plan Comparison) -->
+  <div class="modal-overlay" id="proUpgradeModal" role="dialog" aria-modal="true" aria-labelledby="proUpgradeModalTitle">
+    <div class="modal-card subscription-modal-card" style="max-width:760px; border:1px solid rgba(168, 85, 247, 0.6); box-shadow:0 24px 70px rgba(99, 102, 241, 0.4); border-radius:var(--radius-lg); overflow:hidden;">
+      <div class="modal-header" style="background:linear-gradient(135deg, rgba(99, 102, 241, 0.3) 0%, rgba(168, 85, 247, 0.3) 100%); padding:20px 24px;">
+        <div>
+          <div style="font-size:22px; font-weight:800; color:#fff; display:flex; align-items:center; gap:10px;" id="proUpgradeModalTitle">
+            <span>⚡</span> Choose Your Plan &amp; Upgrade
+          </div>
+          <div style="font-size:13px; color:var(--text-secondary); margin-top:3px;">
+            Compare plans and upgrade to unlock unlimited 24/7 autonomous job applications
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="closeProUpgradeModal()" style="padding:4px 10px;">✕</button>
+      </div>
+
+      <div class="modal-body" style="padding:24px; display:flex; flex-direction:column; gap:20px;">
+        <!-- Side-by-Side Plans Grid -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px;">
+          <!-- Free Plan Card -->
+          <div style="background:var(--bg-surface-elevated); padding:20px; border-radius:var(--radius-md); border:1px solid var(--border-subtle); display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span style="font-size:14px; font-weight:800; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.05em;">🆓 Free Starter</span>
+                <span style="font-size:11px; font-weight:700; background:rgba(148, 163, 184, 0.15); color:#94a3b8; padding:3px 8px; border-radius:999px; border:1px solid rgba(148, 163, 184, 0.3);">CURRENT PLAN</span>
+              </div>
+              <div style="font-size:28px; font-weight:800; color:#fff; margin-bottom:4px;">₹0 <span style="font-size:13px; color:var(--text-muted); font-weight:400;">/ Forever</span></div>
+              <div style="font-size:12px; color:var(--text-secondary); margin-bottom:16px;">Standard automated job application for casual seekers.</div>
+              <ul style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:10px; font-size:13px; color:var(--text-secondary);">
+                <li style="display:flex; align-items:center; gap:8px;"><span style="color:#22c55e;">✔</span> 10 applications per day</li>
+                <li style="display:flex; align-items:center; gap:8px;"><span style="color:#22c55e;">✔</span> 1 run per day</li>
+                <li style="display:flex; align-items:center; gap:8px;"><span style="color:#22c55e;">✔</span> Standard Playwright engine</li>
+                <li style="display:flex; align-items:center; gap:8px;"><span style="color:#22c55e;">✔</span> Naukri, LinkedIn, Indeed</li>
+                <li style="display:flex; align-items:center; gap:8px;"><span style="color:#94a3b8;">✕</span> No hourly background daemon</li>
+                <li style="display:flex; align-items:center; gap:8px;"><span style="color:#94a3b8;">✕</span> Daily limit enforced (IST reset)</li>
+              </ul>
+            </div>
+            <div style="margin-top:20px;">
+              <button type="button" class="btn btn-secondary" onclick="closeProUpgradeModal()" style="width:100%; padding:10px; font-size:13px; font-weight:700; color:#94a3b8; cursor:pointer;">
+                ✓ Active on Free Plan
+              </button>
+            </div>
+          </div>
+
+          <!-- Pro Plan Card -->
+          <div style="background:linear-gradient(135deg, rgba(99, 102, 241, 0.18) 0%, rgba(168, 85, 247, 0.22) 100%); padding:20px; border-radius:var(--radius-md); border:2px solid rgba(168, 85, 247, 0.7); display:flex; flex-direction:column; justify-content:space-between; position:relative; box-shadow:0 0 24px rgba(168, 85, 247, 0.25);">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span style="font-size:14px; font-weight:800; color:#c084fc; text-transform:uppercase; letter-spacing:0.05em;">⚡ Pro Autonomous</span>
+                <span style="font-size:11px; font-weight:800; background:linear-gradient(135deg, #22c55e 0%, #16a34a 100%); color:#fff; padding:3px 10px; border-radius:999px;">RECOMMENDED</span>
+              </div>
+              <div style="font-size:28px; font-weight:800; color:#fff; margin-bottom:4px;">
+                ₹1.00 <span style="font-size:13px; color:#a5b4fc; text-decoration:line-through; font-weight:400;">₹1,999</span>
+                <span style="font-size:11px; color:#4ade80; font-weight:700; margin-left:4px;">(Special Test Amount)</span>
+              </div>
+              <div style="font-size:12px; color:#c7d2fe; margin-bottom:16px;">Full autonomous 24/7 stealth daemon with unlimited applications.</div>
+              <ul style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:10px; font-size:13px; color:#fff;">
+                <li style="display:flex; align-items:center; gap:8px;"><span style="color:#4ade80; font-weight:bold;">✔</span> <strong>Unlimited Applications:</strong> Zero daily caps</li>
+                <li style="display:flex; align-items:center; gap:8px;"><span style="color:#4ade80; font-weight:bold;">✔</span> <strong>Hourly Background Daemon:</strong> Runs 24/7</li>
+                <li style="display:flex; align-items:center; gap:8px;"><span style="color:#4ade80; font-weight:bold;">✔</span> <strong>All 6 Platforms:</strong> Naukri, LinkedIn, Indeed, Shine, Foundit, Instahyre</li>
+                <li style="display:flex; align-items:center; gap:8px;"><span style="color:#4ade80; font-weight:bold;">✔</span> <strong>Groq LLM AI Intelligence:</strong> Smart screening Q&amp;A</li>
+                <li style="display:flex; align-items:center; gap:8px;"><span style="color:#4ade80; font-weight:bold;">✔</span> <strong>Anti-Bot Stealth Timing:</strong> Undetectable human bot</li>
+                <li style="display:flex; align-items:center; gap:8px;"><span style="color:#4ade80; font-weight:bold;">✔</span> <strong>Live Excel Reports:</strong> Automatic tracking</li>
+              </ul>
+            </div>
+            <div style="margin-top:20px;">
+              <button type="button" class="btn btn-primary btn-lg" id="btnProModalUpgrade" onclick="upgradeToProWithRazorpay()" style="width:100%; background:linear-gradient(135deg, #6366f1 0%, #a855f7 100%); font-weight:800; padding:12px; box-shadow:0 0 20px rgba(168, 85, 247, 0.6); border:none; border-radius:var(--radius-md); font-size:14.5px; cursor:pointer;">
+                💳 Pay ₹1.00 &amp; Upgrade via UPI / QR ➔
+              </button>
+              <div style="font-size:11px; text-align:center; color:var(--text-muted); margin-top:6px;">
+                Instant UPI QR, GPay, PhonePe, Cards &amp; Netbanking
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Secondary License Key / Continue Free options -->
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px; border-top:1px solid var(--border-subtle); padding-top:14px; margin-top:4px;">
+          <button type="button" onclick="openSubscriptionModal(); closeProUpgradeModal();" style="background:none; border:none; color:var(--brand-primary); cursor:pointer; text-decoration:underline;">
+            🔑 Have a License Key? Activate Here
+          </button>
+          <button type="button" onclick="closeProUpgradeModal()" style="background:none; border:none; color:var(--text-muted); cursor:pointer;">
+            Continue with Free Plan (10 apps/day) ➔
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Profile & Resume Review Modal -->
+  <div class="modal-overlay" id="profileReviewModal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
+    <div class="modal" style="max-width:820px; max-height:90vh; overflow-y:auto; border-radius:var(--radius-lg); background:var(--bg-surface); border:1px solid var(--border-subtle);">
+      <div class="modal-header" style="padding:18px 24px; border-bottom:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; background:var(--bg-surface); z-index:10;">
+        <div>
+          <div class="modal-title" id="reviewModalTitle" style="font-size:18px; font-weight:800; color:#fff; display:flex; align-items:center; gap:8px;">
+            <span>📋</span> Review Candidate Profile &amp; Resume Changes
+          </div>
+          <div style="font-size:12.5px; color:var(--text-secondary); margin-top:3px;">
+            Verify all details extracted from your resume and preferences before proceeding to platform connections.
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="closeProfileReviewModal()" style="padding:4px 10px;">✕</button>
+      </div>
+
+      <div class="modal-body" style="padding:24px; display:flex; flex-direction:column; gap:20px;">
+        <!-- Candidate Identity & Contact -->
+        <div style="background:var(--bg-surface-elevated); padding:16px 20px; border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
+          <div style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:10px;">Candidate &amp; Contact Details</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; font-size:13.5px;">
+            <div><span style="color:var(--text-secondary);">Full Name:</span> <strong id="revCandName" style="color:#fff;">—</strong></div>
+            <div><span style="color:var(--text-secondary);">Email:</span> <strong id="revCandEmail" style="color:#fff;">—</strong></div>
+            <div><span style="color:var(--text-secondary);">Phone:</span> <strong id="revCandPhone" style="color:#fff;">—</strong></div>
+            <div><span style="color:var(--text-secondary);">Total Experience:</span> <strong id="revCandExp" style="color:var(--accent-emerald);">—</strong></div>
+            <div><span style="color:var(--text-secondary);">LinkedIn:</span> <span id="revCandLinkedin" style="color:var(--accent-cyan); word-break:break-all;">—</span></div>
+            <div><span style="color:var(--text-secondary);">GitHub / Portfolio:</span> <span id="revCandGithub" style="color:var(--accent-cyan); word-break:break-all;">—</span></div>
+          </div>
+        </div>
+
+        <!-- Target Roles & Locations -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+          <div style="background:var(--bg-surface-elevated); padding:16px; border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
+            <div style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:8px;">Target Job Roles</div>
+            <div class="tags-container" id="revRolesContainer" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+          </div>
+          <div style="background:var(--bg-surface-elevated); padding:16px; border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
+            <div style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:8px;">Preferred Locations</div>
+            <div class="tags-container" id="revLocationsContainer" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+          </div>
+        </div>
+
+        <!-- Compensation, Notice, & Matching Filters -->
+        <div style="background:var(--bg-surface-elevated); padding:16px 20px; border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
+          <div style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:10px;">Compensation &amp; Experience Filters</div>
+          <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; font-size:13px;">
+            <div><span style="color:var(--text-secondary);">Expected CTC:</span> <strong id="revExpSalary" style="color:#fff;">—</strong></div>
+            <div><span style="color:var(--text-secondary);">Current CTC:</span> <strong id="revCurSalary" style="color:#fff;">—</strong></div>
+            <div><span style="color:var(--text-secondary);">Min Acceptable:</span> <strong id="revMinSalary" style="color:#fff;">—</strong></div>
+            <div><span style="color:var(--text-secondary);">Notice Period:</span> <strong id="revNotice" style="color:var(--accent-amber);">—</strong></div>
+            <div><span style="color:var(--text-secondary);">Filter Exp:</span> <strong id="revFilterExpRange" style="color:#fff;">—</strong></div>
+            <div><span style="color:var(--text-secondary);">Include Freshers:</span> <strong id="revIncludeFresher" style="color:#fff;">—</strong></div>
+            <div><span style="color:var(--text-secondary);">Strict Exp:</span> <strong id="revStrictExp" style="color:#fff;">—</strong></div>
+            <div><span style="color:var(--text-secondary);">Prioritize Remote:</span> <strong id="revPrioritizeRemote" style="color:var(--accent-emerald);">—</strong></div>
+          </div>
+        </div>
+
+        <!-- Detected Skills Cloud -->
+        <div style="background:var(--bg-surface-elevated); padding:16px 20px; border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
+          <div style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:8px;">Extracted Resume Skills &amp; Keywords</div>
+          <div class="tags-container" id="revSkillsContainer" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+        </div>
+
+        <!-- Plain Text Resume Preview -->
+        <div style="background:var(--bg-surface-elevated); padding:16px 20px; border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Plain Text Resume Preview</span>
+            <span style="font-size:11.5px; color:var(--text-secondary);" id="revTextLength">—</span>
+          </div>
+          <pre id="revResumeSnippet" style="background:rgba(0,0,0,0.3); padding:12px; border-radius:var(--radius-sm); font-size:12px; color:var(--text-secondary); max-height:160px; overflow-y:auto; white-space:pre-wrap; font-family:var(--font-mono); margin:0; border:1px solid var(--border-subtle);"></pre>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="modal-footer" style="padding:16px 24px; border-top:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center; background:var(--bg-surface); position:sticky; bottom:0; z-index:10;">
+        <button type="button" class="btn btn-secondary" onclick="closeProfileReviewModal()">
+          ✏️ Edit More Changes
+        </button>
+        <button type="button" class="btn btn-primary btn-lg" id="btnReviewConfirmGoStep2" style="font-weight:700;">
+          Save &amp; Continue to Step 2 ➔
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+
+
+  <!-- Toast Notification Stack -->
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+
+
+  <!-- Application Logic -->
+
+  <script src="/static/js/app.js"></script>
+
+</body>
+
+</html>
+

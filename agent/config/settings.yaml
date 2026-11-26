@@ -1,0 +1,117 @@
+candidate:
+  name: SAKEPURAM VAMSI
+  email: vamsidatascientist7@gmail.com
+  phone: '7794048137'
+  experience_years: 8
+  skills:
+  - Python
+  - SQL
+  - Machine Learning
+  - Deep Learning
+  - Generative AI
+  - GenAI
+  - LLMs
+  - LangChain
+  - RAG
+  - FastAPI
+  - Pandas
+  - NumPy
+  - Scikit-Learn
+  - TensorFlow
+  - PyTorch
+  - XGBoost
+  - OpenAI
+  - Pinecone
+  - Transformers
+  - Hugging Face
+  - Git
+  - GitHub
+  - MLOps
+  - REST APIs
+  - Power BI
+  - Azure
+  - NLP
+  - OpenCV
+  - EDA
+  preferred_locations:
+  - Remote
+  preferred_salary_lpa: 9
+  current_salary_lpa: 6
+  min_salary_lpa: 8.5
+  currency: INR
+  notice_period_days: 15
+  target_roles:
+  - Data Scientist
+  - GenAI Engineer
+  - Machine Learning Engineer
+  - AI Engineer
+  portfolio_url: https://github.com/VAMSISAKEPURAM
+  linkedin_url: https://linkedin.com/in/sakepuramvamsi
+  github_url: https://github.com/VAMSISAKEPURAM
+search:
+  keywords:
+  - Data Scientist
+  - GenAI Engineer
+  - Machine Learning Engineer
+  - AI Engineer
+  locations:
+  - Remote
+  experience_years: 8
+filters:
+  experience_min: 0
+  experience_max: 99
+  strict_experience_match: false
+  include_entry_level_0_to_2: true
+  strict_domain_match: true
+  target_domains:
+  - Data Scientist
+  - GenAI Engineer
+  - Machine Learning Engineer
+  - AI Engineer
+  target_skills:
+  - Python
+  - SQL
+  - Machine Learning
+  - Deep Learning
+  - Generative AI
+  - GenAI
+  - LLMs
+  - LangChain
+  - RAG
+  - FastAPI
+  - Pandas
+  - NumPy
+  - Scikit-Learn
+  - TensorFlow
+  - PyTorch
+  - XGBoost
+  - OpenAI
+  - Pinecone
+  - Transformers
+  - Hugging Face
+  - Git
+  - GitHub
+  - MLOps
+  - REST APIs
+  - Power BI
+  - Azure
+  - NLP
+  - OpenCV
+  - EDA
+  prioritize_remote: true
+  strict_location_match: false
+  max_job_age_days: 30
+  min_relevance_score: 75
+  max_pages_per_run: 2
+  max_applications_per_run: 20
+delays:
+  min_delay_sec: 3.5
+  max_delay_sec: 7
+execution:
+  headless: false
+  dry_run: false
+  interactive_approval: false
+llm:
+  model: openai/gpt-oss-120b
+  temperature: 0.1
+  max_retries: 3

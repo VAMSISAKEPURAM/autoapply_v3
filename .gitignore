@@ -1,0 +1,46 @@
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables & secrets
+.env
+
+# Session & Cookies (keep local, contains active platform credentials)
+data/session.json
+data/sessions/
+storage/data/sessions/
+storage/data/session.json
+profiles/
+storage/profiles/
+
+# Local databases
+data/*.db
+data/*.db-journal
+storage/data/*.db
+storage/data/*.db-journal
+
+# Screenshots, logs and generated reports
+screenshots/*.png
+logs/*.log
+reports/*.xlsx
+reports/*.csv
+storage/screenshots/*.png
+storage/logs/*.log
+storage/reports/*.xlsx
+storage/reports/*.csv
+~$*
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+.neon
+node_modules/
+storage/
+*.xlsx
+dist/
+build/
+.pytest_cache/

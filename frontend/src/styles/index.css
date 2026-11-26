@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-primary: #080B14;
+  --bg-secondary: #0D1220;
+  --bg-elevated: #121A2B;
+  --bg-card: #151F33;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --accent-primary: #7567FF;
+  --accent-secondary: #A78BFA;
+  --accent-cyan: #35C8F4;
+  --accent-success: #22C58B;
+  --accent-warning: #F5B942;
+  --accent-error: #F16D78;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #080B14;
+    color: #F1F5F9;
+  }
+
+  body {
+    background-color: #080B14;
+    color: #F1F5F9;
+    overflow-x: hidden;
+  }
+
+  /* Custom refined scrollbars */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #080B14;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(117, 103, 255, 0.5);
+  }
+}
+
+@layer components {
+  .surface-panel {
+    @apply bg-[#121A2B]/90 border border-white/[0.08] backdrop-blur-md rounded-2xl;
+  }
+
+  .surface-card {
+    @apply bg-[#151F33]/85 border border-white/[0.08] rounded-xl transition-all duration-200;
+  }
+
+  .surface-card-hover {
+    @apply surface-card hover:border-white/[0.16] hover:bg-[#18243B] hover:-translate-y-0.5;
+  }
+
+  .glass-header {
+    @apply bg-[#080B14]/80 backdrop-blur-xl border-b border-white/[0.08];
+  }
+
+  .text-gradient-brand {
+    @apply bg-gradient-to-r from-[#7567FF] via-[#A78BFA] to-[#35C8F4] bg-clip-text text-transparent;
+  }
+
+  .input-field {
+    @apply w-full bg-[#0D1220] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500
+           focus:outline-none focus:border-[#7567FF] focus:ring-2 focus:ring-[#7567FF]/20 transition-all;
+  }
+
+  .grid-backdrop {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
