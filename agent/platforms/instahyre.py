@@ -24,7 +24,8 @@ class InstahyrePlatform(JobPlatform):
         keywords = search_cfg.get("keywords", ["Python Developer"])
         locations = search_cfg.get("locations", ["Bengaluru", "Remote"])
         strict_exp = filters_cfg.get("strict_experience_match", False)
-        exp_years = search_cfg.get("experience_years") if strict_exp else None
+        profile_exp = search_cfg.get("experience_years") or settings.get("candidate", {}).get("experience_years")
+        exp_years = int(round(float(profile_exp))) if (strict_exp and profile_exp is not None) else None
         max_pages = filters_cfg.get("max_pages_per_run", 2)
 
         stats = {"found": 0, "new": 0, "skipped": 0, "filtered": 0}
@@ -53,9 +54,17 @@ class InstahyrePlatform(JobPlatform):
                         except Exception:
                             pass
 
-                    cards = page.locator("div.opportunity-card, div[id*='employer-'], div.employer-row, .opportunity-details").all()
+                    card_sel = "div.opportunity-card, div[id*='employer-'], div.employer-row, .opportunity-details, div.row.clickable"
+                    cards = page.locator(card_sel).all()
                     if not cards:
-                        logger.warning(f"[Instahyre] No job cards found on page {current_page}.")
+                        random_delay(2.0, 3.0)
+                        cards = page.locator(card_sel).all()
+                    if not cards:
+                        try:
+                            p_title = page.title()
+                        except Exception:
+                            p_title = "Unknown"
+                        logger.warning(f"[Instahyre] No job cards found on page {current_page} (title='{p_title}', url='{page.url}').")
                         break
 
                     logger.info(f"[Instahyre] Found {len(cards)} job cards on page {current_page}.")
@@ -83,12 +92,15 @@ class InstahyrePlatform(JobPlatform):
                             skills_el = card.locator(".skills, .skill-tag, [class*='skills']").first
                             skills_text = skills_el.inner_text().strip() if skills_el.count() > 0 else keyword
 
+                            from ..filters import extract_experience_from_text
+                            inferred_exp = extract_experience_from_text(f"{title} {company} {skills_text}")
+
                             job_data = {
                                 "url": clean_url,
                                 "title": title,
                                 "company": company,
                                 "location": loc_text,
-                                "experience": f"{exp_years} Yrs",
+                                "experience": inferred_exp or "",
                                 "skills": skills_text,
                                 "posted_date": "Recently",
                                 "apply_type": "instahyre_apply",

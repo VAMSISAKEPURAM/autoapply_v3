@@ -58,28 +58,31 @@ def run_hourly_job_cycle():
     dry_run = settings.get("execution", {}).get("dry_run", False)
     
     from .db import can_user_run_agent, record_agent_run_start, record_agent_run_finish, get_user_entitlement
-    entitlement = get_user_entitlement(user_id=1)
-    is_pro = entitlement.get("isPro", False)
-    effective_interval = 1 if is_pro else 24
+    from agent.application.applier import _resolve_active_user_id
+    active_uid = _resolve_active_user_id()
+    entitlement = get_user_entitlement(user_id=active_uid)
+    is_pro = bool(entitlement.get("isPro", False) or entitlement.get("isUnlimited", False))
+    effective_interval = 1
 
     run_id = None
-    if not dry_run:
-        can_run, reason, plan_info = can_user_run_agent(user_id=1)
+    if not dry_run and not is_pro:
+        can_run, reason, plan_info = can_user_run_agent(user_id=active_uid)
         if not can_run:
             console.print(Panel(
-                f"[bold yellow]Master Agent: Free Plan Execution Deferred[/bold yellow]\n\n"
+                f"[bold yellow]Master Agent: Execution Deferred[/bold yellow]\n\n"
                 f"{reason}\n\n"
-                f"[bold cyan]Upgrade to Pro to run every hour continuously and apply for as many jobs as possible![/bold cyan]",
-                title="Free Plan 1-Run-Per-Day Restriction",
+                f"[bold cyan]Upgrade to Pro to remove the 10 jobs / 24h limit and apply to unlimited jobs![/bold cyan]",
+                title="Plan Quota Restriction",
                 border_style="yellow"
             ))
             with _scheduler_lock:
                 scheduler_state["current_cycle_status"] = "idle"
                 scheduler_state["next_cycle_time"] = plan_info.get("next_reset_time")
-                scheduler_state["interval_hours"] = 24
+                scheduler_state["interval_hours"] = 1
             return
 
-        run_id = record_agent_run_start(user_id=1, plan_id="pro" if is_pro else "free", action="scheduler")
+    if not dry_run:
+        run_id = record_agent_run_start(user_id=active_uid, plan_id="pro" if is_pro else "free", action="scheduler")
 
     interval_hours = effective_interval
     
@@ -91,7 +94,7 @@ def run_hourly_job_cycle():
         scheduler_state["last_error"] = None
 
     console.print(Panel(
-        f"[bold cyan]Master Agent: Starting Multi-Platform Cycle ({'Pro Hourly' if is_pro else 'Free Daily'})[/bold cyan]\n"
+        f"[bold cyan]Master Agent: Starting Multi-Platform Hourly Cycle ({'Pro Unlimited' if is_pro else 'Free: 10/24h'})[/bold cyan]\n"
         f"[white]Timestamp: {cycle_start.strftime('%Y-%m-%d %H:%M:%S')}[/white]\n"
         f"[white]Configured Platforms: {settings.get('sites', ['naukri'])}[/white]",
         border_style="cyan"
@@ -129,7 +132,7 @@ def run_hourly_job_cycle():
         next_time = cycle_end + timedelta(hours=interval_hours)
 
         if run_id:
-            ent = get_user_entitlement(1)
+            ent = get_user_entitlement(active_uid)
             record_agent_run_finish(run_id, status="completed", jobs_applied=ent.get("usedToday", 0))
 
         with _scheduler_lock:
@@ -140,7 +143,7 @@ def run_hourly_job_cycle():
 
         console.print(Panel(
             f"[bold green]Master Agent: Cycle Completed Successfully![/bold green]\n\n"
-            f"• Plan Tier: {'Pro (Hourly)' if is_pro else 'Free (Once Per Day)'}\n"
+            f"• Plan Tier: {'Pro (Hourly Unlimited)' if is_pro else 'Free (Hourly, 10 jobs / 24h)'}\n"
             f"• Excel Report: [underline green]{excel_path}[/underline green]\n"
             f"• Total Tracked in DB: {summary.get('total', 0)}\n"
             f"• Next Scheduled Cycle: {next_time.strftime('%Y-%m-%d %H:%M:%S')}",
@@ -161,16 +164,11 @@ def run_hourly_job_cycle():
 def start_background_scheduler(interval_hours: Optional[int] = None) -> bool:
     """
     Start continuous scheduler in background thread.
-    - Pro Plan: runs every 1 hour (interval_hours = 1)
-    - Free Plan: runs once every 24 hours (interval_hours = 24)
+    Runs every 1 hour (interval_hours = 1) for both Free and Pro plans.
     """
     init_db()
-    from .db import get_user_entitlement
-    entitlement = get_user_entitlement(user_id=1)
-    is_pro = entitlement.get("isPro", False)
-    
     if interval_hours is None:
-        interval_hours = 1 if is_pro else 24
+        interval_hours = 1
 
     with _scheduler_lock:
         if scheduler_state["is_running"]:

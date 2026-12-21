@@ -127,25 +127,31 @@ def is_experience_matching(
     min_tolerance_years: Optional[float] = None,
     max_tolerance_years: Optional[float] = None,
     strict_match: bool = False,
-    include_0_to_2: bool = True
+    include_0_to_2: bool = True,
+    upper_stretch_years: float = 3.0,
+    allow_unspecified: bool = True,
 ) -> bool:
     """
-    Verify if the job's stated experience matches the required experience range.
-    When strict_match is False and limits are broad (0 to 90+ yrs), permits all experience levels (Fresher to Senior).
+    Verify if the job's stated experience range overlaps the candidate's eligibility.
+    On Indian job portals (e.g. Naukri), roles accepting 3-year candidates are commonly
+    listed as '1-4 Yrs', '2-5 Yrs', '3-5 Yrs', or '3-6 Yrs'. When strict_match is True:
+    - Reject if job_min > allowed_max (candidate is underqualified)
+    - Reject if job_max > allowed_max + upper_stretch_years (senior/lead-skewed role)
+    - Allow unstated experience when allow_unspecified is True (many global portals omit Yrs on cards).
     """
-    # If experience restrictions are lifted (non-strict mode with broad 0-99 bounds), allow all
+    # If experience restrictions are lifted (non-strict mode with broad 0-90 bounds), allow all
     if not strict_match and (min_tolerance_years is None or min_tolerance_years <= 0) and (max_tolerance_years is None or max_tolerance_years >= 90):
         return True
 
     if not job_exp_str or not job_exp_str.strip():
-        if strict_match:
+        if strict_match and not allow_unspecified:
             logger.debug("Filter REJECT [Strict Experience]: No experience stated on job card")
             return False
         return True
 
     job_min, job_max = parse_experience_range(job_exp_str)
     if job_min is None and job_max is None:
-        if strict_match:
+        if strict_match and not allow_unspecified:
             logger.debug(f"Filter REJECT [Strict Experience]: Could not parse experience from '{job_exp_str}'")
             return False
         return True
@@ -153,28 +159,32 @@ def is_experience_matching(
     if min_tolerance_years is not None:
         allowed_min = min_tolerance_years
     elif strict_match:
-        allowed_min = 1.0
+        allowed_min = 0.0
     else:
         allowed_min = max(0.0, target_exp_years - 2.0)
 
     if max_tolerance_years is not None:
         allowed_max = max_tolerance_years
     elif strict_match:
-        allowed_max = 2.0
+        allowed_max = target_exp_years
     else:
         allowed_max = target_exp_years + 3.0
 
-    # 1. Reject if job explicitly requires more than allowed maximum
-    if job_max is not None and job_max > allowed_max:
-        logger.debug(f"Filter REJECT [Experience too high]: Job requires '{job_exp_str}' (max {job_max}), allowed max is {allowed_max} Yrs")
-        return False
+    # Allow ranges like '1-4', '2-5', '3-6' for a 3-year candidate while rejecting '4-9', '5-10', '3-8'
+    effective_upper_cap = allowed_max + (max(0.0, float(upper_stretch_years)) if allowed_max < 90 else 0.0)
 
+    # 1. Reject if job minimum exceeds candidate's experience (e.g. '4-9 Yrs' or '5-10 Yrs' for 3 Yrs)
     if job_min is not None and job_min > allowed_max:
         logger.debug(f"Filter REJECT [Experience too high]: Job requires '{job_exp_str}' (min {job_min}), allowed max is {allowed_max} Yrs")
         return False
 
-    # 2. Minimum experience checks
-    if strict_match:
+    # 2. Reject if job maximum stretches far above candidate's level (e.g. '3-8 Yrs' or '2-10 Yrs')
+    if job_max is not None and job_max > effective_upper_cap:
+        logger.debug(f"Filter REJECT [Senior-skewed range]: Job requires '{job_exp_str}' (max {job_max}), upper cap is {effective_upper_cap} Yrs")
+        return False
+
+    # 3. Minimum experience check (if allowed_min > 0)
+    if strict_match and allowed_min > 0:
         if include_0_to_2:
             if job_max is not None and job_max < allowed_min:
                 logger.debug(f"Filter REJECT [Experience too low]: Job requires '{job_exp_str}' (max {job_max}), strictly requires >= {allowed_min} Yrs")
@@ -354,16 +364,22 @@ def filter_job_card(
     Apply comprehensive pre-filters (Experience, City, Domain Relevance) on a scraped job card.
     Returns (True, 'passed') if the job satisfies all criteria, or (False, reason) if rejected.
     """
+    cand_cfg = settings.get("candidate", {})
     search_cfg = settings.get("search", {})
     filters_cfg = settings.get("filters", {})
 
-    target_exp = float(search_cfg.get("experience_years", 0))
+    profile_exp = cand_cfg.get("experience_years")
+    target_exp = float(search_cfg.get("experience_years") if search_cfg.get("experience_years") is not None else (profile_exp if profile_exp is not None else 0))
     min_exp_tol = filters_cfg.get("experience_min")
     max_exp_tol = filters_cfg.get("experience_max")
     if min_exp_tol is not None:
         min_exp_tol = float(min_exp_tol)
+    elif profile_exp is not None:
+        min_exp_tol = 0.0
     if max_exp_tol is not None:
         max_exp_tol = float(max_exp_tol)
+    elif profile_exp is not None:
+        max_exp_tol = float(profile_exp)
 
     preferred_locations = search_cfg.get("locations", ["Remote", "Bengaluru"])
     strict_loc = filters_cfg.get("strict_location_match", False)
@@ -378,6 +394,8 @@ def filter_job_card(
 
     strict_exp = filters_cfg.get("strict_experience_match", False)
     include_0_to_2 = filters_cfg.get("include_entry_level_0_to_2", True)
+    upper_stretch = float(filters_cfg.get("experience_upper_tolerance", 3.0))
+    allow_unspec = bool(filters_cfg.get("allow_unspecified_experience", True))
 
     if not is_experience_matching(
         job_exp, 
@@ -385,9 +403,11 @@ def filter_job_card(
         min_tolerance_years=min_exp_tol, 
         max_tolerance_years=max_exp_tol,
         strict_match=strict_exp,
-        include_0_to_2=include_0_to_2
+        include_0_to_2=include_0_to_2,
+        upper_stretch_years=upper_stretch,
+        allow_unspecified=allow_unspec,
     ):
-        return False, f"Experience mismatch: job requires '{job_exp}', outside allowed range ({min_exp_tol}-{max_exp_tol} Yrs)"
+        return False, f"Experience mismatch: job requires '{job_exp}', outside eligible range for {min_exp_tol}-{max_exp_tol} Yrs profile (upper cap {float(max_exp_tol) + upper_stretch if max_exp_tol is not None else 'any'} Yrs)"
 
     # 2. Location Check (Focus on Remote)
     job_loc = job_card_data.get("location", "")
@@ -484,17 +504,16 @@ def build_linkedin_search_url(
     if easy_apply_only:
         params["f_AL"] = "true"
 
-    if location:
-        params["location"] = location.strip()
-
     is_remote = location.strip().lower() in ["remote", "work from home", "wfh"]
     if is_remote:
-        params["f_WT"] = "2"  # Remote filter
+        params["f_WT"] = "2"  # Remote filter (omit location='Remote' so LinkedIn doesn't narrow geo)
+    elif location:
+        params["location"] = location.strip()
 
     # LinkedIn Experience Level Filter (f_E)
     if experience_years is not None and experience_years > 0:
-        if experience_years <= 2:
-            params["f_E"] = "2,3"      # Entry level, Associate (1-2 Yrs)
+        if experience_years <= 3:
+            params["f_E"] = "2,3"      # Entry level, Associate (0-3 Yrs)
         elif experience_years <= 6:
             params["f_E"] = "3,4"      # Associate, Mid-Senior
         else:

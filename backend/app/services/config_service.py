@@ -18,8 +18,29 @@ def get_candidate_settings() -> Dict[str, Any]:
     return load_settings()
 
 
+def _sync_experience_from_profile(config: Dict[str, Any]) -> Dict[str, Any]:
+    """Derive search & filter experience bounds from candidate.experience_years."""
+    cand = config.get("candidate", {}) or {}
+    raw_exp = cand.get("experience_years")
+    if raw_exp is None or raw_exp == "":
+        return config
+    try:
+        exp_val = max(0, int(round(float(raw_exp))))
+    except (TypeError, ValueError):
+        return config
+
+    search = config.setdefault("search", {})
+    filters = config.setdefault("filters", {})
+    search["experience_years"] = exp_val
+    filters["experience_min"] = 0
+    filters["experience_max"] = exp_val
+    filters["include_entry_level_0_to_2"] = True
+    return config
+
+
 def update_candidate_settings(new_config: Dict[str, Any]) -> bool:
-    """Save updated settings to settings.yaml."""
+    """Save updated settings to settings.yaml, syncing experience bounds from user profile."""
+    _sync_experience_from_profile(new_config)
     settings_file = CONFIG_DIR / "settings.yaml"
     with open(settings_file, "w", encoding="utf-8") as f:
         yaml.safe_dump(new_config, f, default_flow_style=False, sort_keys=False, allow_unicode=True)
@@ -53,9 +74,12 @@ def parse_and_save_uploaded_resume(file_bytes: bytes, filename: str) -> Dict[str
     if not extracted_text.strip():
         raise ValueError("Could not extract any text from the uploaded document.")
 
-    # 2. Save original file to storage/resumes/
+    # 2. Save original file safely to storage/resumes/ (prevent path traversal)
+    safe_filename = Path(filename or "resume.txt").name
+    if not safe_filename or safe_filename in (".", ".."):
+        safe_filename = "uploaded_resume.txt"
     RESUMES_DIR.mkdir(parents=True, exist_ok=True)
-    temp_file = RESUMES_DIR / filename
+    temp_file = RESUMES_DIR / safe_filename
     with open(temp_file, "wb") as f:
         f.write(file_bytes)
 

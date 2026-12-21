@@ -14,7 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from backend.app.core.config import HOST, PORT, REPO_ROOT, SCREENSHOTS_DIR
+from backend.app.core.config import HOST, PORT, REPO_ROOT, ENV, ALLOWED_ORIGINS, SCREENSHOTS_DIR
 from backend.app.core.logging import setup_logger
 from backend.app.database.db import init_db
 
@@ -35,14 +35,28 @@ app = FastAPI(
     version="2.0.0"
 )
 
-# Enable CORS for local dev frontends (e.g., React on port 3000, Vite on 5173, or vanilla)
+# Enable CORS (restricted in production, permissive in local development)
+cors_origins = ALLOWED_ORIGINS if ENV == "production" else ["*"]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=cors_origins,
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    """Apply standard HTTP security headers across all responses."""
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    if ENV == "production":
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    return response
 
 # Include API Routers
 app.include_router(auth_router)

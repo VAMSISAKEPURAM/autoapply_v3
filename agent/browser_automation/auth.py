@@ -70,22 +70,19 @@ PLATFORM_AUTH_CONFIG: Dict[str, Dict[str, Any]] = {
         ],
         "login_redirect_patterns": ["secure.indeed.com/auth", "account/login"]
     },
-    "shine": {
-        "display_name": "Shine.com",
-        "login_url": "https://www.shine.com/myshine/login/",
-        "profile_url": "https://www.shine.com/myshine/myprofile/",
+    "cutshort": {
+        "display_name": "Cutshort",
+        "login_url": "https://cutshort.io/login",
+        "profile_url": "https://cutshort.io/profile",
         "logged_in_selectors": [
-            "a[href*='/myshine/home']",
-            "a[href*='/myshine/job-alerts']",
-            "a[href*='/myshine/myprofile']",
-            "a[href*='/myshine/']",
-            ".profile_name",
-            ".user_details",
-            ".nav_user_name",
-            "text='My Jobs'",
-            "text='Job Alerts'"
+            "a[href*='/profile']",
+            "a[href*='/jobs']",
+            "button[aria-label*='Profile']",
+            "img[alt*='avatar']",
+            ".user-avatar",
+            ".profile-menu"
         ],
-        "login_redirect_patterns": ["myshine/login", "login/"]
+        "login_redirect_patterns": ["cutshort.io/login", "login"]
     },
     "instahyre": {
         "display_name": "Instahyre",
@@ -99,6 +96,59 @@ PLATFORM_AUTH_CONFIG: Dict[str, Dict[str, Any]] = {
             "div.candidate-nav"
         ],
         "login_redirect_patterns": ["instahyre.com/login", "candidate/login"]
+    },
+    "wellfound": {
+        "display_name": "Wellfound",
+        "login_url": "https://wellfound.com/login",
+        "profile_url": "https://wellfound.com/jobs",
+        "logged_in_selectors": [
+            "a[href*='/profile']",
+            "a[href*='/jobs/applied']",
+            "button[data-test='UserMenu']",
+            "[data-test='TopNav-UserAvatar']",
+            "a[href*='/settings']"
+        ],
+        "login_redirect_patterns": ["wellfound.com/login", "users/sign_in"]
+    },
+    "himalayas": {
+        "display_name": "Himalayas",
+        "login_url": "https://himalayas.app/login",
+        "profile_url": "https://himalayas.app/home",
+        "logged_in_selectors": [
+            "a[href*='/home']",
+            "a[href*='/profile']",
+            "a[href*='/account']",
+            "a[href*='/saved-jobs']",
+            "button[aria-label*='Account']",
+            "button[aria-label*='Profile']"
+        ],
+        "login_redirect_patterns": ["himalayas.app/login", "sign_in"]
+    },
+    "turing": {
+        "display_name": "Turing",
+        "login_url": "https://work.turing.com/",
+        "profile_url": "https://work.turing.com/",
+        "logged_in_selectors": [
+            "a[href*='/dashboard']",
+            "a[href*='/profile']",
+            "a[href*='/jobs']",
+            ".user-avatar",
+            "button[aria-label*='Profile']"
+        ],
+        "login_redirect_patterns": ["developers.turing.com/login", "accounts.turing.com", "work.turing.com/login"]
+    },
+    "uplers": {
+        "display_name": "Uplers",
+        "login_url": "https://platform.uplers.com/",
+        "profile_url": "https://platform.uplers.com/",
+        "logged_in_selectors": [
+            "a[href*='/dashboard']",
+            "a[href*='/profile']",
+            "a[href*='/jobs']",
+            ".user-profile",
+            ".profile-avatar"
+        ],
+        "login_redirect_patterns": ["talent.uplers.com/login", "uplers.com/login", "accounts.google.com"]
     }
 }
 
@@ -280,12 +330,18 @@ def is_platform_session_valid(page: Page, platform: str = "naukri") -> bool:
                     pass
 
         # URL based validation fallbacks if no redirect to login occurred
-        if platform.lower() == "shine" and "/myshine/" in current_url and "login" not in current_url:
-            logger.info("[shine] Session valid! Current URL is in user myshine dashboard.")
-            return True
-
-        if platform.lower() == "linkedin" and ("linkedin.com/feed" in current_url or "linkedin.com/in" in current_url) and "login" not in current_url:
+        p_low = platform.lower()
+        if p_low == "linkedin" and ("linkedin.com/feed" in current_url or "linkedin.com/in" in current_url) and "login" not in current_url:
             logger.info("[linkedin] Session valid! Current URL is in LinkedIn feed/profile.")
+            return True
+        if p_low == "himalayas" and "himalayas.app/home" in current_url and "login" not in current_url:
+            logger.info("[himalayas] Session valid! Current URL is in Himalayas home.")
+            return True
+        if p_low == "turing" and ("work.turing.com" in current_url or "developers.turing.com/dashboard" in current_url) and "login" not in current_url:
+            logger.info("[turing] Session valid! Current URL is in Turing workspace.")
+            return True
+        if p_low == "uplers" and ("platform.uplers.com" in current_url or "talent.uplers.com/dashboard" in current_url) and "login" not in current_url and "auth" not in current_url:
+            logger.info("[uplers] Session valid! Current URL is in Uplers workspace.")
             return True
 
         return False
@@ -294,8 +350,6 @@ def is_platform_session_valid(page: Page, platform: str = "naukri") -> bool:
         # If navigation was still on profile/feed and not login page, don't immediately fail
         try:
             cur = page.url.lower()
-            if platform.lower() == "shine" and "/myshine/" in cur and "login" not in cur:
-                return True
             if platform.lower() == "linkedin" and "linkedin.com/feed" in cur and "login" not in cur:
                 return True
         except Exception:
@@ -350,7 +404,17 @@ def login_platform_interactive(playwright: Playwright, platform: str = "naukri")
                 current_url = page.url.lower()
                 cookies = context.cookies()
                 redirect_patterns = config.get("login_redirect_patterns", ["login"])
-                is_on_login_page = any(pat in current_url for pat in redirect_patterns)
+                oauth_in_progress_patterns = (
+                    "accounts.google.com",
+                    "login.microsoftonline.com",
+                    "appleid.apple.com",
+                    "github.com/login",
+                    "/oauth/",
+                    "signin/oauth",
+                )
+                is_on_login_page = any(pat in current_url for pat in redirect_patterns) or any(
+                    pat in current_url for pat in oauth_in_progress_patterns
+                )
 
                 # Check if cookies were set and URL redirected to authenticated area
                 auth_cookies = [
@@ -409,6 +473,18 @@ def login_platform_interactive(playwright: Playwright, platform: str = "naukri")
                     pass
 
         if valid_saved_file:
+            # Also persist session JSON to Neon Postgres so logins survive restarts/logins
+            try:
+                from backend.app.services.auth_service import get_active_user_session
+                from backend.app.database.neon_pg import is_neon_enabled, pg_save_platform_session
+                active_user = get_active_user_session()
+                if active_user and active_user.get("id") and is_neon_enabled():
+                    raw_json = session_file.read_text(encoding="utf-8")
+                    pg_save_platform_session(int(active_user["id"]), platform.lower(), raw_json)
+                    logger.info(f"[{platform}] Synced platform session to Neon Postgres for user {active_user['id']}.")
+            except Exception as sync_err:
+                logger.warning(f"[{platform}] Could not sync session to Neon (local session still saved): {sync_err}")
+
             print(f"[SUCCESS] Session for {display_name} saved successfully to {session_file}!\n")
             logger.info(f"[{platform}] Session verified and saved successfully.")
             return True

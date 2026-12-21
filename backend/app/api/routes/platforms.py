@@ -15,9 +15,9 @@ router = APIRouter(prefix="/api/platforms", tags=["Platforms"])
 
 
 @router.get("")
-async def list_platforms_endpoint():
+async def list_platforms_endpoint(user: Dict[str, Any] = Depends(require_authenticated_user)):
     """List all supported platforms with connection status."""
-    return {"platforms": get_platform_connectivity_status()}
+    return {"platforms": get_platform_connectivity_status(user_id=user.get("id"))}
 
 
 @router.post("/login/{platform}")
@@ -35,6 +35,6 @@ async def trigger_platform_login_endpoint(platform: str, user: Dict[str, Any] = 
 async def reset_platform_session_endpoint(payload: Optional[Dict[str, str]] = None, user: Dict[str, Any] = Depends(require_authenticated_user)):
     """Clear session cookies and storage state for a platform or all platforms."""
     platform = payload.get("platform", "all") if payload else "all"
-    return reset_platform_session_state(platform)
+    return reset_platform_session_state(platform, user_id=user.get("id"), delete_from_db=True)
 
 

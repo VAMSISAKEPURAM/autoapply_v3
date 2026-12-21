@@ -13,8 +13,12 @@ from agent.platforms import (
     LinkedInPlatform,
     FounditPlatform,
     IndeedPlatform,
-    ShinePlatform,
+    CutshortPlatform,
     InstahyrePlatform,
+    WellfoundPlatform,
+    HimalayasPlatform,
+    TuringPlatform,
+    UplersPlatform,
 )
 
 __all__ = [
@@ -29,6 +33,10 @@ __all__ = [
     "LinkedInPlatform",
     "FounditPlatform",
     "IndeedPlatform",
-    "ShinePlatform",
+    "CutshortPlatform",
     "InstahyrePlatform",
+    "WellfoundPlatform",
+    "HimalayasPlatform",
+    "TuringPlatform",
+    "UplersPlatform",
 ]

@@ -18,23 +18,22 @@ def client():
 
 
 def test_pbkdf2_password_hashing():
-    """Verify PBKDF2-SHA256 with 100,000 iterations and random salt."""
+    """Verify strong password hashing (Argon2id or PBKDF2-SHA256 100k iterations) with unique per-hash salts."""
     raw_pass = "SecureSecretPassword123!"
     h1 = hash_password(raw_pass)
     h2 = hash_password(raw_pass)
 
-    # Must have 3 parts separated by $
-    parts1 = h1.split("$")
-    assert len(parts1) == 3
-    assert parts1[0] == "pbkdf2:sha256:100000"
-    salt1 = parts1[1]
-    hash1 = parts1[2]
-    assert len(salt1) == 32  # 16 bytes hex
-
-    # Salt must be per-user / unique per hash call
-    parts2 = h2.split("$")
-    assert parts1[1] != parts2[1]
-    assert parts1[2] != parts2[2]
+    assert h1 != h2
+    if h1.startswith("$argon2"):
+        assert h1.startswith("$argon2id$")
+    else:
+        parts1 = h1.split("$")
+        assert len(parts1) == 3
+        assert parts1[0] == "pbkdf2:sha256:100000"
+        assert len(parts1[1]) == 32
+        parts2 = h2.split("$")
+        assert parts1[1] != parts2[1]
+        assert parts1[2] != parts2[2]
 
     # Verification must succeed for correct password and fail for wrong password
     assert verify_password(raw_pass, h1) is True
@@ -123,6 +122,13 @@ def test_unauthenticated_requests_to_protected_routes_rejected(client):
 
     # Protected routes must reject unauthenticated requests
     protected_endpoints = [
+        ("GET", "/api/config", None),
+        ("GET", "/api/resume", None),
+        ("GET", "/api/jobs", None),
+        ("GET", "/api/stats", None),
+        ("GET", "/api/platforms", None),
+        ("GET", "/api/status", None),
+        ("GET", "/api/agent/logs", None),
         ("POST", "/api/agent/run", {"action": "run"}),
         ("POST", "/api/agent/stop", {}),
         ("POST", "/api/config", {"candidate": {}}),
@@ -142,3 +148,9 @@ def test_unauthenticated_requests_to_protected_routes_rejected(client):
         else:
             res = unauth_client.get(path)
         assert res.status_code == 401, f"Expected 401 for {method} {path}, got {res.status_code}: {res.text}"
+
+    # Verify security headers are present on health endpoint
+    health_res = unauth_client.get("/health")
+    assert health_res.status_code == 200
+    assert health_res.headers.get("X-Content-Type-Options") == "nosniff"
+    assert health_res.headers.get("X-Frame-Options") == "DENY"

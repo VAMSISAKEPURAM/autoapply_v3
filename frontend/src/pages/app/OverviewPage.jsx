@@ -65,19 +65,17 @@ export function OverviewPage() {
     }
   };
 
-  // Compute real metrics from backend stats + recentJobs
-  const totalJobs = stats?.total ?? 0;
-  const appliedCount = stats?.Applied ?? 0;
-  const scoredJobs = recentJobs.filter((j) => typeof j.relevance_score === 'number');
-  const qualifiedCount =
-    (stats?.Qualified ?? 0) +
-    scoredJobs.filter((j) => (j.relevance_score ?? 0) >= 75 && j.status !== 'Applied').length;
-  const avgScore =
-    scoredJobs.length > 0
-      ? Math.round(
-          scoredJobs.reduce((acc, j) => acc + (j.relevance_score || 0), 0) / scoredJobs.length
-        )
-      : null;
+  // Cumulative (All Excel sheets + DB) & Last Cycle (Current DB) KPIs
+  const totalJobs = stats?.cumulative_total ?? stats?.total ?? 0;
+  const appliedCount = stats?.cumulative_applied ?? stats?.applied_count ?? 0;
+  const qualifiedCount = stats?.cumulative_qualified ?? stats?.qualified_count ?? 0;
+  const avgScore = stats?.cumulative_avg_score ?? stats?.avg_score ?? null;
+  const scoredCount = stats?.cumulative_scored ?? stats?.scored_count ?? 0;
+
+  const lastCycleTotal = stats?.last_cycle_total ?? stats?.total ?? 0;
+  const lastCycleApplied = stats?.last_cycle_applied ?? stats?.applied_count ?? 0;
+  const lastCycleQualified = stats?.last_cycle_qualified ?? stats?.qualified_count ?? 0;
+  const lastCycleAvg = stats?.last_cycle_avg_score ?? stats?.avg_score ?? null;
 
   const isRunning = Boolean(engineStatus?.is_running || engineStatus?.engine?.isRunning);
   const scheduler = engineStatus?.scheduler || {};
@@ -88,34 +86,34 @@ export function OverviewPage() {
       value: totalJobs,
       icon: Briefcase,
       tone: 'text-[#35C8F4] bg-[#35C8F4]/10 border-[#35C8F4]/25',
-      sub: 'Across 6 portals',
+      sub: `Last cycle: ${lastCycleTotal}`,
     },
     {
       label: 'Applications Submitted',
       value: appliedCount,
       icon: CheckCircle2,
       tone: 'text-[#22C58B] bg-[#22C58B]/10 border-[#22C58B]/25',
-      sub: 'Verified in SQLite',
+      sub: `Applied in last cycle: ${lastCycleApplied}`,
     },
     {
       label: 'AI Qualified Jobs',
       value: qualifiedCount,
       icon: Sparkles,
       tone: 'text-[#A78BFA] bg-[#7567FF]/15 border-[#7567FF]/30',
-      sub: 'Score ≥ 75% fit',
+      sub: `Last cycle: ${lastCycleQualified} (≥75%)`,
     },
     {
       label: 'Average Fit Score',
       value: avgScore !== null ? `${avgScore}%` : '—',
       icon: Target,
       tone: 'text-[#F5B942] bg-[#F5B942]/10 border-[#F5B942]/25',
-      sub: scoredJobs.length ? `From ${scoredJobs.length} scored` : 'No scored jobs yet',
+      sub: lastCycleAvg !== null ? `Last cycle: ${lastCycleAvg}%` : scoredCount ? `From ${scoredCount} scored` : 'No scored jobs yet',
     },
   ];
 
   const pipelineStages = [
     { label: 'Discovered', count: totalJobs, color: 'bg-[#35C8F4]' },
-    { label: 'Scored', count: (stats?.Scored ?? 0) + scoredJobs.length, color: 'bg-[#7567FF]' },
+    { label: 'Scored', count: scoredCount, color: 'bg-[#7567FF]' },
     { label: 'Qualified', count: qualifiedCount, color: 'bg-[#A78BFA]' },
     { label: 'Applied', count: appliedCount, color: 'bg-[#22C58B]' },
   ];

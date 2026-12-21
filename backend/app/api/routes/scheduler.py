@@ -16,7 +16,7 @@ router = APIRouter(prefix="/api/scheduler", tags=["Scheduler"])
 
 
 @router.get("/status")
-async def get_scheduler_status_endpoint():
+async def get_scheduler_status_endpoint(user: Dict[str, Any] = Depends(require_authenticated_user)):
     """Get status of autonomous background scheduler daemon."""
     return get_scheduler_status()
 

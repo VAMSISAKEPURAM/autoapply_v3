@@ -8,6 +8,11 @@ Follows Neon best practices:
 """
 import json
 import os
+import socket
+import time
+import threading
+import urllib.request
+from urllib.parse import urlparse
 from contextlib import contextmanager
 from datetime import datetime, timezone, timedelta
 from typing import Optional, List, Dict, Any, Tuple
@@ -22,6 +27,26 @@ from ..core.security import hash_password, verify_password
 logger = setup_logger("neon_pg")
 IST = timezone(timedelta(hours=5, minutes=30))
 _schema_initialized = False
+_pooler_unavailable = False
+_cache_lock = threading.Lock()
+_USER_CACHE: Dict[int, Tuple[float, Dict[str, Any]]] = {}
+_ENTITLEMENT_CACHE: Dict[int, Tuple[float, Dict[str, Any]]] = {}
+_USER_CACHE_TTL = 60.0
+_ENTITLEMENT_CACHE_TTL = 30.0
+_HOST_IP_CACHE: Dict[str, Tuple[float, List[str]]] = {}
+_WORKING_HOSTADDR: Dict[str, str] = {}
+_HOST_IP_TTL = 300.0
+
+
+def invalidate_pg_user_cache(user_id: Optional[int] = None) -> None:
+    """Invalidate cached user/entitlement records after mutations."""
+    with _cache_lock:
+        if user_id is None:
+            _USER_CACHE.clear()
+            _ENTITLEMENT_CACHE.clear()
+        else:
+            _USER_CACHE.pop(user_id, None)
+            _ENTITLEMENT_CACHE.pop(user_id, None)
 
 
 def is_neon_enabled() -> bool:
@@ -48,11 +73,94 @@ def _seconds_until_midnight_ist() -> int:
     return max(0, int((tomorrow - now_ist).total_seconds()))
 
 
+def _resolve_pg_host_ips(hostname: str) -> List[str]:
+    """Resolve IPv4 addresses for a Postgres host using OS DNS, falling back to DoH."""
+    if not hostname:
+        return []
+    now = time.time()
+    with _cache_lock:
+        cached = _HOST_IP_CACHE.get(hostname)
+        if cached and (now - cached[0]) < _HOST_IP_TTL:
+            return list(cached[1])
+
+    ips: List[str] = []
+    try:
+        infos = socket.getaddrinfo(hostname, 5432, socket.AF_INET, socket.SOCK_STREAM)
+        ips = list(dict.fromkeys(info[4][0] for info in infos if info and info[4]))
+    except Exception:
+        ips = []
+
+    if not ips:
+        doh_urls = [
+            (f"https://dns.google/resolve?name={hostname}&type=A", {}),
+            (f"https://cloudflare-dns.com/dns-query?name={hostname}&type=A", {"Accept": "application/dns-json"}),
+        ]
+        for url, headers in doh_urls:
+            try:
+                req = urllib.request.Request(url, headers=headers)
+                with urllib.request.urlopen(req, timeout=4) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                ips = list(dict.fromkeys(
+                    a["data"] for a in data.get("Answer", []) if a.get("type") == 1 and a.get("data")
+                ))
+                if ips:
+                    logger.info(f"Resolved {hostname} via DoH fallback: {ips}")
+                    break
+            except Exception:
+                continue
+
+    if ips:
+        with _cache_lock:
+            _HOST_IP_CACHE[hostname] = (now, ips)
+    return ips
+
+
+def _connect_pg_dsn(dsn: str) -> psycopg.Connection:
+    """Connect to Postgres using cached working IP first, then per-IP hostaddr fallback."""
+    hostname = urlparse(dsn).hostname or ""
+    with _cache_lock:
+        preferred_ip = _WORKING_HOSTADDR.get(hostname)
+
+    if preferred_ip:
+        try:
+            return psycopg.connect(dsn, row_factory=dict_row, hostaddr=preferred_ip, connect_timeout=4)
+        except psycopg.OperationalError:
+            with _cache_lock:
+                _WORKING_HOSTADDR.pop(hostname, None)
+
+    ips = _resolve_pg_host_ips(hostname)
+    if ips:
+        last_err: Optional[Exception] = None
+        for ip in ips:
+            try:
+                conn = psycopg.connect(dsn, row_factory=dict_row, hostaddr=ip, connect_timeout=4)
+                with _cache_lock:
+                    _WORKING_HOSTADDR[hostname] = ip
+                return conn
+            except psycopg.OperationalError as err:
+                last_err = err
+        if last_err:
+            raise last_err
+
+    return psycopg.connect(dsn, row_factory=dict_row, connect_timeout=6)
+
+
 @contextmanager
 def get_pg_connection(direct: bool = False):
-    """Open a psycopg3 connection with dict_row factory."""
-    dsn = _get_direct_dsn() if direct else _get_pooled_dsn()
-    conn = psycopg.connect(dsn, row_factory=dict_row)
+    """Open a psycopg3 connection with dict_row factory, skipping broken pooler DNS once detected."""
+    global _pooler_unavailable
+    use_direct = direct or _pooler_unavailable
+    dsn = _get_direct_dsn() if use_direct else _get_pooled_dsn()
+    try:
+        conn = _connect_pg_dsn(dsn)
+    except psycopg.OperationalError as err:
+        fallback_dsn = _get_direct_dsn()
+        if not use_direct and fallback_dsn and fallback_dsn != dsn:
+            logger.warning(f"Pooled Neon connection failed ({err}); switching to direct endpoint.")
+            _pooler_unavailable = True
+            conn = _connect_pg_dsn(fallback_dsn)
+        else:
+            raise
     try:
         yield conn
     finally:
@@ -161,6 +269,16 @@ def init_pg_schema() -> None:
                     is_active INTEGER DEFAULT 1,
                     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
                 );
+
+                CREATE TABLE IF NOT EXISTS platform_sessions (
+                    id SERIAL PRIMARY KEY,
+                    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    platform TEXT NOT NULL,
+                    storage_state_json TEXT NOT NULL,
+                    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+                    UNIQUE (user_id, platform)
+                );
+                CREATE INDEX IF NOT EXISTS idx_pg_platform_sessions_user ON platform_sessions (user_id);
             """)
         conn.commit()
     _schema_initialized = True
@@ -219,12 +337,29 @@ def pg_authenticate_user(email: str, password: str) -> Tuple[bool, str, Optional
 
 
 def pg_get_user_by_id(user_id: int) -> Optional[Dict[str, Any]]:
+    now = time.time()
+    with _cache_lock:
+        cached = _USER_CACHE.get(user_id)
+        if cached and (now - cached[0]) < _USER_CACHE_TTL:
+            return cached[1]
     init_pg_schema()
-    with get_pg_connection() as conn:
-        with conn.cursor() as cur:
-            cur.execute("SELECT * FROM users WHERE id = %s", (user_id,))
-            row = cur.fetchone()
-            return dict(row) if row else None
+    try:
+        with get_pg_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT * FROM users WHERE id = %s", (user_id,))
+                row = cur.fetchone()
+                user_dict = dict(row) if row else None
+                if user_dict:
+                    with _cache_lock:
+                        _USER_CACHE[user_id] = (time.time(), user_dict)
+                return user_dict
+    except Exception as e:
+        with _cache_lock:
+            stale = _USER_CACHE.get(user_id)
+            if stale:
+                logger.warning(f"Neon unreachable for user {user_id}, using cached profile: {e}")
+                return stale[1]
+        raise
 
 
 def pg_get_or_create_user(google_id: str, email: str, display_name: str = "", avatar_url: str = "", default_plan: str = "free") -> Dict[str, Any]:
@@ -273,6 +408,11 @@ def pg_get_all_plans() -> List[Dict[str, Any]]:
 
 
 def pg_get_user_entitlement(user_id: int) -> Dict[str, Any]:
+    now = time.time()
+    with _cache_lock:
+        cached = _ENTITLEMENT_CACHE.get(user_id)
+        if cached and (now - cached[0]) < _ENTITLEMENT_CACHE_TTL:
+            return cached[1]
     init_pg_schema()
     today_ist = _get_today_ist()
     with get_pg_connection() as conn:
@@ -298,13 +438,16 @@ def pg_get_user_entitlement(user_id: int) -> Dict[str, Any]:
 
             cur.execute(
                 """
-                SELECT COUNT(*) as used_today
+                SELECT COUNT(*) as used_today, MIN(attempted_at) as oldest_attempt
                 FROM usage_records
-                WHERE user_id = %s AND usage_date = %s AND status = 'applied'
+                WHERE user_id = %s AND status = 'applied'
+                  AND attempted_at >= NOW() - INTERVAL '24 hours'
                 """,
-                (user_id, today_ist),
+                (user_id,),
             )
-            used_today = cur.fetchone()["used_today"]
+            usage_row = cur.fetchone()
+            used_today = usage_row["used_today"]
+            oldest_attempt = usage_row.get("oldest_attempt")
 
             cur.execute("SELECT signup_plan FROM users WHERE id = %s", (user_id,))
             u_row = cur.fetchone()
@@ -315,9 +458,16 @@ def pg_get_user_entitlement(user_id: int) -> Dict[str, Any]:
     is_quota_exceeded = (not is_unlimited) and (remaining_today <= 0)
 
     now_ist = datetime.now(IST)
-    tomorrow_ist = (now_ist + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+    if oldest_attempt is not None:
+        if oldest_attempt.tzinfo is None:
+            oldest_attempt = oldest_attempt.replace(tzinfo=timezone.utc)
+        reset_dt_ist = oldest_attempt.astimezone(IST) + timedelta(hours=24)
+        seconds_until_reset = max(0, int((reset_dt_ist - now_ist).total_seconds()))
+    else:
+        reset_dt_ist = now_ist + timedelta(hours=24)
+        seconds_until_reset = 0
 
-    return {
+    entitlement = {
         "userId": user_id,
         "planId": plan_id,
         "planName": plan_name,
@@ -330,12 +480,16 @@ def pg_get_user_entitlement(user_id: int) -> Dict[str, Any]:
         "remainingToday": "Unlimited" if is_unlimited else remaining_today,
         "isQuotaExceeded": is_quota_exceeded,
         "usageDateIST": today_ist,
-        "nextResetTime": tomorrow_ist.strftime("%Y-%m-%d 00:00:00 IST"),
-        "secondsUntilReset": _seconds_until_midnight_ist(),
+        "nextResetTime": reset_dt_ist.strftime("%Y-%m-%d %H:%M:%S IST"),
+        "secondsUntilReset": seconds_until_reset,
     }
+    with _cache_lock:
+        _ENTITLEMENT_CACHE[user_id] = (time.time(), entitlement)
+    return entitlement
 
 
 def pg_record_user_usage(user_id: int, job_id: Optional[int], platform: str, status: str = "applied") -> int:
+    invalidate_pg_user_cache(user_id)
     init_pg_schema()
     today_ist = _get_today_ist()
     with get_pg_connection() as conn:
@@ -460,3 +614,71 @@ def pg_clear_quota_warning(user_id: int = 1) -> None:
         with conn.cursor() as cur:
             cur.execute("UPDATE quota_alerts SET is_active = 0 WHERE user_id = %s", (user_id,))
         conn.commit()
+
+
+def pg_delete_user(user_id: int) -> bool:
+    """Permanently delete a user and all associated cloud records from Neon Postgres."""
+    init_pg_schema()
+    with get_pg_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM platform_sessions WHERE user_id = %s", (user_id,))
+            cur.execute("DELETE FROM quota_alerts WHERE user_id = %s", (user_id,))
+            cur.execute("DELETE FROM usage_records WHERE user_id = %s", (user_id,))
+            cur.execute("DELETE FROM payments WHERE user_id = %s", (user_id,))
+            cur.execute("DELETE FROM subscriptions WHERE user_id = %s", (user_id,))
+            cur.execute("DELETE FROM users WHERE id = %s", (user_id,))
+            deleted = cur.rowcount > 0
+        conn.commit()
+    invalidate_pg_user_cache(user_id)
+    return deleted
+
+
+def pg_save_platform_session(user_id: int, platform: str, storage_state_json: str) -> bool:
+    """Persist platform browser session (cookies/localStorage) in Neon Postgres."""
+    init_pg_schema()
+    p_code = platform.lower().strip()
+    with get_pg_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO platform_sessions (user_id, platform, storage_state_json, updated_at)
+                VALUES (%s, %s, %s, CURRENT_TIMESTAMP)
+                ON CONFLICT (user_id, platform)
+                DO UPDATE SET storage_state_json = EXCLUDED.storage_state_json,
+                              updated_at = CURRENT_TIMESTAMP
+                """,
+                (user_id, p_code, storage_state_json),
+            )
+        conn.commit()
+    return True
+
+
+def pg_get_platform_sessions(user_id: int) -> Dict[str, str]:
+    """Retrieve all saved platform session JSON strings for a user from Neon Postgres."""
+    init_pg_schema()
+    with get_pg_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT platform, storage_state_json FROM platform_sessions WHERE user_id = %s",
+                (user_id,),
+            )
+            rows = cur.fetchall()
+            return {r["platform"]: r["storage_state_json"] for r in rows}
+
+
+def pg_delete_platform_session(user_id: int, platform: str = "all") -> int:
+    """Delete one or all saved platform sessions for a user from Neon Postgres."""
+    init_pg_schema()
+    p_code = platform.lower().strip()
+    with get_pg_connection() as conn:
+        with conn.cursor() as cur:
+            if p_code == "all":
+                cur.execute("DELETE FROM platform_sessions WHERE user_id = %s", (user_id,))
+            else:
+                cur.execute(
+                    "DELETE FROM platform_sessions WHERE user_id = %s AND platform = %s",
+                    (user_id, p_code),
+                )
+            count = cur.rowcount
+        conn.commit()
+    return count

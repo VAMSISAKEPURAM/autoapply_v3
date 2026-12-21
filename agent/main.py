@@ -8,6 +8,14 @@ import argparse
 from pathlib import Path
 from typing import Optional, List
 
+# Ensure UTF-8 stdout/stderr on Windows consoles/redirects to prevent cp1252 UnicodeEncodeError
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+
 # Ensure repository root is on sys.path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
@@ -31,7 +39,7 @@ from backend.app.database.db import (
     get_jobs_for_application
 )
 
-console = Console()
+console = Console(legacy_windows=False)
 logger = setup_logger("agent.cli")
 
 
@@ -68,9 +76,19 @@ def cmd_scrape(sites: Optional[List[str]] = None):
     settings = load_settings()
     platforms = get_enabled_platforms(settings, requested_sites=sites)
     results = scrape_all_platforms(settings, platforms=platforms)
-    total_found = sum(len(jobs) for jobs in results.values())
-    memory.update_step("scrape_completed", jobs_discovered=total_found)
-    console.print(f"[bold green]Discovered {total_found} candidate jobs across platforms.[/bold green]")
+    total_found = sum(int(s.get("found", 0)) for s in results.values() if isinstance(s, dict))
+    total_new = sum(int(s.get("new", 0)) for s in results.values() if isinstance(s, dict))
+    memory.update_step("scrape_completed", jobs_discovered=total_new)
+    for p_name, p_stats in results.items():
+        if isinstance(p_stats, dict):
+            if p_stats.get("error"):
+                console.print(f"[yellow]  • {p_name.capitalize()}: error={p_stats['error']}[/yellow]")
+            else:
+                console.print(
+                    f"[cyan]  • {p_name.capitalize()}: {p_stats.get('found', 0)} evaluated, "
+                    f"{p_stats.get('new', 0)} new saved, {p_stats.get('filtered', 0)} filtered[/cyan]"
+                )
+    console.print(f"[bold green]Discovered {total_new} new candidate jobs ({total_found} total evaluated) across {len(results)} platform(s).[/bold green]")
 
 
 def cmd_rank(sites: Optional[List[str]] = None):
@@ -99,12 +117,23 @@ def cmd_apply(sites: Optional[List[str]] = None, dry_run: Optional[bool] = None)
         settings.setdefault("execution", {})["dry_run"] = dry_run
 
     headless = settings.get("execution", {}).get("headless", False)
+    is_dry_run = settings.get("execution", {}).get("dry_run", False)
     platforms = get_enabled_platforms(settings, requested_sites=sites)
     min_score = settings.get("filters", {}).get("min_relevance_score", 75)
     max_apps = settings.get("filters", {}).get("max_applications_per_run", 20)
 
     if not platforms:
         console.print("[yellow]No active platform adapters enabled.[/yellow]")
+        return
+
+    from agent.application.applier import _check_cloud_or_local_quota, _consume_cloud_or_local_quota, _is_active_user_pro
+    is_pro = _is_active_user_pro()
+    if is_pro:
+        max_apps = max(max_apps, 1000)
+    if not is_dry_run and not is_pro and not _check_cloud_or_local_quota():
+        console.print("[bold yellow]Free tier 24-hour quota (10 applications) reached. Next applications will resume automatically after the 24-hour window resets, or upgrade to Pro for unlimited.[/bold yellow]")
+        memory.update_step("apply_skipped_quota", jobs_applied=0)
+        memory.finish_run()
         return
 
     resume_text = load_resume()
@@ -131,7 +160,12 @@ def cmd_apply(sites: Optional[List[str]] = None, dry_run: Optional[bool] = None)
                 page = context.new_page()
                 stats = {"applied": 0, "failed": 0, "skipped": 0, "already_applied": 0, "external redirect": 0}
                 try:
+                    quota_exhausted = False
                     for j_idx, job in enumerate(eligible_jobs, start=1):
+                        if not is_dry_run and not is_pro and not _check_cloud_or_local_quota():
+                            console.print("[bold yellow]  ! Free tier 24-hour quota (10 applications) reached. Stopping apply loop.[/bold yellow]")
+                            quota_exhausted = True
+                            break
                         console.print(f"[cyan]  -> Applying [{j_idx}/{len(eligible_jobs)}]: '{job.get('title')}' at '{job.get('company')}' (Score: {job.get('relevance_score')})...[/cyan]")
                         result = platform.apply(page, job, settings, resume_text)
                         if result in stats:
@@ -140,6 +174,8 @@ def cmd_apply(sites: Optional[List[str]] = None, dry_run: Optional[bool] = None)
                             stats[result] = 1
                         if result == "applied":
                             applied_count += 1
+                            if not is_dry_run:
+                                _consume_cloud_or_local_quota(platform.name, job.get("id"))
                             console.print(f"[bold green]     ✓ Applied successfully to '{job.get('title')}' at '{job.get('company')}'![/bold green]")
                         elif result == "external redirect":
                             console.print(f"[dim yellow]     ➜ Marked as external company redirect.[/dim yellow]")
@@ -150,6 +186,8 @@ def cmd_apply(sites: Optional[List[str]] = None, dry_run: Optional[bool] = None)
                     console.print(f"[bold green]Completed {platform.display_name} applications: {stats}[/bold green]")
                 finally:
                     browser.close()
+                if quota_exhausted:
+                    break
             except Exception as e:
                 logger.error(f"Application error on {platform.name}: {e}", exc_info=True)
                 console.print(f"[red]Error applying on {platform.display_name}: {e}[/red]")

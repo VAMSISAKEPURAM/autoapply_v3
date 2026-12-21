@@ -24,7 +24,8 @@ class FounditPlatform(JobPlatform):
         keywords = search_cfg.get("keywords", ["Python Developer"])
         locations = search_cfg.get("locations", ["Bengaluru", "Remote"])
         strict_exp = filters_cfg.get("strict_experience_match", False)
-        exp_years = search_cfg.get("experience_years") if strict_exp else None
+        profile_exp = search_cfg.get("experience_years") or settings.get("candidate", {}).get("experience_years")
+        exp_years = int(round(float(profile_exp))) if (strict_exp and profile_exp is not None) else None
         min_exp = filters_cfg.get("experience_min", 0) if strict_exp else None
         max_exp = filters_cfg.get("experience_max", 99) if strict_exp else None
         max_pages = filters_cfg.get("max_pages_per_run", 2)
@@ -57,9 +58,17 @@ class FounditPlatform(JobPlatform):
                         except Exception:
                             pass
 
-                    cards = page.locator("div.cardContainer, div[class*='cardContainer'], div.srpResultCard, div.job-tuple").all()
+                    card_sel = "div.cardContainer, div[class*='cardContainer'], div.srpResultCard, div.job-tuple, article"
+                    cards = page.locator(card_sel).all()
                     if not cards:
-                        logger.warning(f"[Foundit] No job cards found on page {current_page}.")
+                        random_delay(2.0, 3.0)
+                        cards = page.locator(card_sel).all()
+                    if not cards:
+                        try:
+                            p_title = page.title()
+                        except Exception:
+                            p_title = "Unknown"
+                        logger.warning(f"[Foundit] No job cards found on page {current_page} (title='{p_title}', url='{page.url}').")
                         break
 
                     logger.info(f"[Foundit] Found {len(cards)} job cards on page {current_page}.")
@@ -81,8 +90,10 @@ class FounditPlatform(JobPlatform):
                             comp_el = card.locator(".companyName, .company-name, a[class*='companyName']").first
                             company = comp_el.inner_text().strip() if comp_el.count() > 0 else ""
 
+                            from ..filters import extract_experience_from_text
                             exp_el = card.locator(".experience, [class*='exp'], .expWrap").first
-                            exp_text = exp_el.inner_text().strip() if exp_el.count() > 0 else f"{exp_years} Yrs"
+                            raw_exp = exp_el.inner_text().strip() if exp_el.count() > 0 else ""
+                            exp_text = raw_exp or extract_experience_from_text(f"{title} {company}") or ""
 
                             loc_el = card.locator(".location, [class*='loc'], .locWrap").first
                             loc_text = loc_el.inner_text().strip() if loc_el.count() > 0 else location

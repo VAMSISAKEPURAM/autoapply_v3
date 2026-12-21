@@ -17,8 +17,18 @@ from .logging import setup_logger
 logger = setup_logger("security")
 
 
+_PLACEHOLDER_SECRETS = {
+    "your_random_64_char_hex_secret_key",
+    "autoapply_default_secret_key_2026",
+    "changeme",
+    "secret",
+}
+
+
 def get_secret_key() -> str:
-    key = os.getenv("SAAS_SECRET_KEY") or os.getenv("SECRET_KEY")
+    key = (os.getenv("SAAS_SECRET_KEY") or os.getenv("SECRET_KEY") or "").strip()
+    if key in _PLACEHOLDER_SECRETS:
+        key = ""
     if not key:
         key_file = DATA_DIR / ".secret_key"
         if key_file.exists():
@@ -26,7 +36,7 @@ def get_secret_key() -> str:
                 key = key_file.read_text(encoding="utf-8").strip()
             except Exception:
                 pass
-        if not key:
+        if not key or key in _PLACEHOLDER_SECRETS:
             key = secrets.token_hex(32)
             try:
                 key_file.write_text(key, encoding="utf-8")

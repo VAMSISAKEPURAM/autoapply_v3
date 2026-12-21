@@ -27,10 +27,10 @@ class RunAgentPayload(BaseModel):
 
 @router.get("/api/status")
 @router.get("/api/agent/status")
-async def get_status_endpoint():
+async def get_status_endpoint(user: Dict[str, Any] = Depends(require_authenticated_user)):
     """Retrieve real-time agent process state and engine status."""
     agent_st = get_agent_status()
-    platforms_st = get_platform_connectivity_status()
+    platforms_st = get_platform_connectivity_status(user_id=user.get("id"))
     try:
         from agent.workflows.scheduler import get_scheduler_status
         sched_st = get_scheduler_status()
@@ -93,6 +93,9 @@ async def stop_agent_endpoint(user: Dict[str, Any] = Depends(require_authenticat
 
 @router.get("/api/logs")
 @router.get("/api/agent/logs")
-async def get_logs_endpoint(lines: int = Query(default=100, ge=10, le=1000)):
+async def get_logs_endpoint(
+    lines: int = Query(default=100, ge=10, le=1000),
+    user: Dict[str, Any] = Depends(require_authenticated_user)
+):
     """Retrieve recent lines from centralized agent execution logs."""
     return {"logs": get_agent_recent_logs(lines=lines)}

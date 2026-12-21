@@ -1,0 +1,14 @@
+venv/
+__pycache__/
+*.pyc
+.git/
+.env
+storage/data/*.db
+storage/data/sessions/
+storage/logs/
+storage/profiles/
+storage/screenshots/
+dist/
+build/
+.pytest_cache/
+node_modules/

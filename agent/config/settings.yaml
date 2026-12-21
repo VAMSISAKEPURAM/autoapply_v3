@@ -2,7 +2,7 @@ candidate:
   name: SAKEPURAM VAMSI
   email: vamsidatascientist7@gmail.com
   phone: '7794048137'
-  experience_years: 8
+  experience_years: 2.8
   skills:
   - Python
   - SQL
@@ -35,11 +35,15 @@ candidate:
   - EDA
   preferred_locations:
   - Remote
+  - bangalore
+  - chennai
+  - pune
+  - mumbai
   preferred_salary_lpa: 9
   current_salary_lpa: 6
   min_salary_lpa: 8.5
   currency: INR
-  notice_period_days: 15
+  notice_period_days: 0
   target_roles:
   - Data Scientist
   - GenAI Engineer
@@ -56,11 +60,16 @@ search:
   - AI Engineer
   locations:
   - Remote
-  experience_years: 8
+  - bangalore
+  - chennai
+  - pune
+  - mumbai
+  experience_years: 3
 filters:
   experience_min: 0
-  experience_max: 99
-  strict_experience_match: false
+  experience_max: 3
+  experience_upper_tolerance: 3
+  strict_experience_match: true
   include_entry_level_0_to_2: true
   strict_domain_match: true
   target_domains:
@@ -101,9 +110,9 @@ filters:
   prioritize_remote: true
   strict_location_match: false
   max_job_age_days: 30
-  min_relevance_score: 75
-  max_pages_per_run: 2
-  max_applications_per_run: 20
+  min_relevance_score: 68
+  max_pages_per_run: 4
+  max_applications_per_run: 75
 delays:
   min_delay_sec: 3.5
   max_delay_sec: 7

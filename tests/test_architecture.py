@@ -23,6 +23,17 @@ from agent.job_analysis.filters import filter_job
 class TestCleanArchitecture(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(app)
+        # Authenticate test client for protected API checks
+        import time
+        email = f"arch_test_{int(time.time() * 1000)}@example.com"
+        res = self.client.post("/api/auth/register", json={
+            "name": "Arch Test",
+            "email": email,
+            "password": "Password123!",
+            "plan": "free"
+        })
+        if res.status_code == 200 and res.json().get("token"):
+            self.client.headers.update({"Authorization": f"Bearer {res.json()['token']}"})
 
     def test_shared_contracts(self):
         """Verify shared layer contracts and constants."""
@@ -67,9 +78,16 @@ class TestCleanArchitecture(unittest.TestCase):
 
         res_plat = self.client.get("/api/platforms")
         self.assertEqual(res_plat.status_code, 200)
-        plats = [p["code"] for p in res_plat.json().get("platforms", [])]
+        plats_list = res_plat.json().get("platforms", [])
+        plats = [p["code"] for p in plats_list]
         self.assertIn("naukri", plats)
         self.assertIn("linkedin", plats)
+        self.assertIn("cutshort", plats)
+        self.assertNotIn("shine", plats)
+        for rp in ("wellfound", "himalayas", "turing", "uplers"):
+            self.assertIn(rp, plats)
+        remote_codes = [p["code"] for p in plats_list if p.get("isRemote") or p.get("category") == "remote"]
+        self.assertEqual(remote_codes, ["wellfound", "himalayas", "turing", "uplers"])
 
     def test_agent_modular_adapters(self):
         """Verify agent platforms are registered and discoverable."""
@@ -77,9 +95,14 @@ class TestCleanArchitecture(unittest.TestCase):
         self.assertIn("naukri", adapters)
         self.assertIn("linkedin", adapters)
         self.assertIn("indeed", adapters)
-        self.assertIn("shine", adapters)
+        self.assertIn("cutshort", adapters)
+        self.assertNotIn("shine", adapters)
         self.assertIn("foundit", adapters)
         self.assertIn("instahyre", adapters)
+        self.assertIn("wellfound", adapters)
+        self.assertIn("himalayas", adapters)
+        self.assertIn("turing", adapters)
+        self.assertIn("uplers", adapters)
 
     def test_agent_resume_and_filter(self):
         """Verify agent parsing and job filtering logic."""

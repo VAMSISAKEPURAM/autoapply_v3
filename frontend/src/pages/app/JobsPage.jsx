@@ -19,7 +19,18 @@ import { useToast } from '@/context/ToastContext';
 import { api } from '@/services/apiClient';
 
 const STATUS_OPTIONS = ['Discovered', 'Scored', 'Qualified', 'Applied', 'Already Applied', 'Skipped', 'Failed'];
-const PLATFORM_OPTIONS = ['naukri', 'linkedin', 'indeed', 'foundit', 'shine', 'instahyre'];
+const PLATFORM_OPTIONS = [
+  'naukri',
+  'linkedin',
+  'indeed',
+  'foundit',
+  'cutshort',
+  'instahyre',
+  'wellfound',
+  'himalayas',
+  'turing',
+  'uplers',
+];
 
 export function JobsPage() {
   const { toast } = useToast();
@@ -91,42 +102,56 @@ export function JobsPage() {
     }
   };
 
-  const scoredOnPage = jobs.filter((j) => typeof j.relevance_score === 'number');
-  const avgScore =
-    scoredOnPage.length > 0
-      ? Math.round(scoredOnPage.reduce((a, b) => a + b.relevance_score, 0) / scoredOnPage.length)
-      : null;
+  const totalJobsCount = stats?.cumulative_total ?? stats?.total ?? total;
+  const appliedCount = stats?.cumulative_applied ?? stats?.applied_count ?? 0;
+  const qualifiedCount = stats?.cumulative_qualified ?? stats?.qualified_count ?? 0;
+  const avgScore = stats?.cumulative_avg_score ?? stats?.avg_score ?? null;
+
+  const lastCycleTotal = stats?.last_cycle_total ?? stats?.total ?? 0;
+  const lastCycleApplied = stats?.last_cycle_applied ?? stats?.applied_count ?? 0;
+  const lastCycleQualified = stats?.last_cycle_qualified ?? stats?.qualified_count ?? 0;
+  const lastCycleAvg = stats?.last_cycle_avg_score ?? stats?.avg_score ?? null;
 
   const statusTone = (st) => {
-    if (st === 'Applied') return 'success';
-    if (st === 'Failed') return 'error';
-    if (st === 'Qualified' || st === 'Scored') return 'cyan';
-    if (st === 'Skipped') return 'warning';
+    const low = (st || '').toLowerCase();
+    if (low === 'applied') return 'success';
+    if (low === 'failed') return 'error';
+    if (low === 'qualified' || low === 'scored') return 'cyan';
+    if (low === 'skipped' || low === 'external redirect') return 'warning';
     return 'neutral';
   };
 
   return (
     <div className="space-y-6">
-      {/* Top KPI Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Top KPI Strip: Cumulative (All Excel + DB) side-by-side with Last Cycle */}
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         <div className="surface-card p-4">
-          <div className="text-xs text-slate-400">Total Jobs</div>
-          <div className="text-2xl font-bold font-mono text-white mt-1">{stats?.total ?? total}</div>
+          <div className="text-xs text-slate-400">Total Jobs (All-Time)</div>
+          <div className="text-2xl font-bold font-mono text-white mt-1">{totalJobsCount}</div>
+          <div className="text-[11px] font-mono text-slate-400 mt-1">Last cycle: {lastCycleTotal}</div>
         </div>
         <div className="surface-card p-4">
-          <div className="text-xs text-slate-400">Applied</div>
-          <div className="text-2xl font-bold font-mono text-[#22C58B] mt-1">{stats?.Applied ?? 0}</div>
+          <div className="text-xs text-slate-400">Total Applied (All-Time)</div>
+          <div className="text-2xl font-bold font-mono text-[#22C58B] mt-1">{appliedCount}</div>
+          <div className="text-[11px] font-mono text-slate-400 mt-1">Across all reports</div>
+        </div>
+        <div className="surface-card p-4 border-[#22C58B]/30">
+          <div className="text-xs text-slate-400">Applied in Last Cycle</div>
+          <div className="text-2xl font-bold font-mono text-[#22C58B] mt-1">{lastCycleApplied}</div>
+          <div className="text-[11px] font-mono text-[#22C58B]/80 mt-1">Current cycle</div>
         </div>
         <div className="surface-card p-4">
-          <div className="text-xs text-slate-400">Qualified / Scored</div>
-          <div className="text-2xl font-bold font-mono text-[#35C8F4] mt-1">
-            {(stats?.Qualified ?? 0) + (stats?.Scored ?? 0)}
-          </div>
+          <div className="text-xs text-slate-400">AI Qualified (≥75%)</div>
+          <div className="text-2xl font-bold font-mono text-[#35C8F4] mt-1">{qualifiedCount}</div>
+          <div className="text-[11px] font-mono text-slate-400 mt-1">Last cycle: {lastCycleQualified}</div>
         </div>
         <div className="surface-card p-4">
-          <div className="text-xs text-slate-400">Avg Fit Score (Page)</div>
+          <div className="text-xs text-slate-400">Avg Fit Score</div>
           <div className="text-2xl font-bold font-mono text-[#A78BFA] mt-1">
             {avgScore !== null ? `${avgScore}%` : '—'}
+          </div>
+          <div className="text-[11px] font-mono text-slate-400 mt-1">
+            {lastCycleAvg !== null ? `Last cycle: ${lastCycleAvg}%` : 'All scored'}
           </div>
         </div>
       </div>
@@ -193,7 +218,7 @@ export function JobsPage() {
           href={api.jobs.exportExcelUrl}
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-[#22C58B]/15 hover:bg-[#22C58B]/25 text-[#22C58B] border border-[#22C58B]/30 transition-colors"
         >
-          <Download className="w-4 h-4" /> Excel
+          <Download className="w-4 h-4" /> Download Latest Excel
         </a>
       </div>
 
@@ -262,7 +287,11 @@ export function JobsPage() {
                     </td>
                     <td className="py-3.5 px-4" onClick={(e) => e.stopPropagation()}>
                       <select
-                        value={job.status || 'Discovered'}
+                        value={
+                          STATUS_OPTIONS.find(
+                            (opt) => opt.toLowerCase() === (job.status || 'Discovered').toLowerCase()
+                          ) || job.status || 'Discovered'
+                        }
                         onChange={(e) => handleStatusChange(job.id, e.target.value)}
                         className="bg-[#0D1220] border border-white/[0.1] rounded-lg px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-[#7567FF]"
                       >

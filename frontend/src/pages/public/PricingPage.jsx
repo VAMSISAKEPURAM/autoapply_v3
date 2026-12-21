@@ -7,7 +7,8 @@ import { Button } from '@/components/common/Button';
 import { useAuth } from '@/context/AuthContext';
 
 const FREE_FEATURES = [
-  '10 applications per day (resets 00:00 IST)',
+  '10 applications every 24 hours (rolling 24h reset)',
+  'Hourly automated agent scheduler (every 1 hour)',
   'All six supported platforms (Naukri, LinkedIn, Indeed, Foundit, Shine, Instahyre)',
   'Groq LLM AI resume matching & fit scoring',
   'Automated recruiter screening question assistance',

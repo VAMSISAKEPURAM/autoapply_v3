@@ -5,17 +5,47 @@ import sys
 import threading
 import subprocess
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 
 from ..core.config import REPO_ROOT, SESSIONS_DIR
 from ..core.logging import setup_logger
-from shared.constants import SUPPORTED_PLATFORMS, PLATFORM_DISPLAY_NAMES
+from shared.constants import SUPPORTED_PLATFORMS, PLATFORM_DISPLAY_NAMES, REMOTE_PLATFORMS
 
 logger = setup_logger("platform_service")
+_RESTORED_FOR_USERS: set = set()
 
 
-def get_platform_connectivity_status() -> List[Dict[str, Any]]:
+def restore_user_platform_sessions_from_db(user_id: Optional[int]) -> List[str]:
+    """Restore saved platform session JSONs from Neon Postgres to local storage/data/sessions/."""
+    if not user_id:
+        return []
+    restored = []
+    try:
+        from backend.app.database.neon_pg import is_neon_enabled, pg_get_platform_sessions
+        if not is_neon_enabled():
+            return []
+        sessions_map = pg_get_platform_sessions(user_id)
+        SESSIONS_DIR.mkdir(parents=True, exist_ok=True)
+        for p_code, raw_json in sessions_map.items():
+            if not raw_json or len(raw_json) <= 50:
+                continue
+            target = SESSIONS_DIR / f"{p_code}.json"
+            if not target.exists() or target.stat().st_size <= 50:
+                target.write_text(raw_json, encoding="utf-8")
+                restored.append(p_code)
+        if restored:
+            logger.info(f"Restored {len(restored)} platform session(s) from Neon for user {user_id}: {restored}")
+    except Exception as e:
+        logger.warning(f"Could not restore platform sessions from Neon: {e}")
+    return restored
+
+
+def get_platform_connectivity_status(user_id: Optional[int] = None) -> List[Dict[str, Any]]:
     """Check connectivity and session status for all supported job platforms."""
+    if user_id and user_id not in _RESTORED_FOR_USERS:
+        _RESTORED_FOR_USERS.add(user_id)
+        restore_user_platform_sessions_from_db(user_id)
+
     status_list = []
     for p in SUPPORTED_PLATFORMS:
         session_file = SESSIONS_DIR / f"{p}.json"
@@ -25,6 +55,8 @@ def get_platform_connectivity_status() -> List[Dict[str, Any]]:
             "code": p,
             "name": PLATFORM_DISPLAY_NAMES.get(p, p.capitalize()),
             "displayName": PLATFORM_DISPLAY_NAMES.get(p, p.capitalize()),
+            "category": "remote" if p in REMOTE_PLATFORMS else "available",
+            "isRemote": p in REMOTE_PLATFORMS,
             "connected": is_connected,
             "sessionSize": size_bytes,
             "sessionFile": f"data/sessions/{p}.json"
@@ -83,8 +115,8 @@ def launch_platform_login_interactive(platform: str) -> Dict[str, Any]:
 
 
 
-def reset_platform_session_state(platform: str = "all") -> Dict[str, Any]:
-    """Reset persistent session files and browser cache."""
+def reset_platform_session_state(platform: str = "all", user_id: Optional[int] = None, delete_from_db: bool = True) -> Dict[str, Any]:
+    """Reset persistent session files and optionally remove saved sessions from Neon Postgres."""
     p_code = platform.lower().strip()
     deleted = []
 
@@ -111,6 +143,14 @@ def reset_platform_session_state(platform: str = "all") -> Dict[str, Any]:
                 deleted.append(target.name)
             except Exception as e:
                 logger.warning(f"Failed to delete session file {target}: {e}")
+
+    if delete_from_db and user_id:
+        try:
+            from backend.app.database.neon_pg import is_neon_enabled, pg_delete_platform_session
+            if is_neon_enabled():
+                pg_delete_platform_session(user_id=user_id, platform=p_code)
+        except Exception as e:
+            logger.warning(f"Could not delete platform session from Neon: {e}")
 
     return {
         "success": True,

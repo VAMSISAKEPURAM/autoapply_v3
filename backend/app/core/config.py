@@ -32,13 +32,17 @@ for env_candidate in [REPO_ROOT / ".env", BACKEND_DIR / ".env"]:
         break
 
 # API & Server Configuration
+ENV = os.getenv("ENV", "development").strip().lower()
 HOST = os.getenv("HOST", "127.0.0.1")
 PORT = int(os.getenv("PORT", "8000"))
+ALLOWED_ORIGINS = [
+    o.strip() for o in os.getenv("ALLOWED_ORIGINS", "http://127.0.0.1:8000,http://localhost:8000").split(",") if o.strip()
+]
 CLOUD_API_URL = os.getenv("CLOUD_API_URL", "").strip().rstrip("/")
 DATABASE_URL = os.getenv("DATABASE_URL", "")
 DATABASE_URL_UNPOOLED = os.getenv("DATABASE_URL_UNPOOLED", "")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID", "")
 RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "")
-SECRET_KEY = os.getenv("SECRET_KEY", "autoapply_default_secret_key_2026")
+SECRET_KEY = os.getenv("SAAS_SECRET_KEY") or os.getenv("SECRET_KEY", "")
 

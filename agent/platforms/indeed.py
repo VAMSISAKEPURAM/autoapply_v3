@@ -24,7 +24,8 @@ class IndeedPlatform(JobPlatform):
         keywords = search_cfg.get("keywords", ["Python Developer"])
         locations = search_cfg.get("locations", ["Bengaluru", "Remote"])
         strict_exp = filters_cfg.get("strict_experience_match", False)
-        exp_years = search_cfg.get("experience_years") if strict_exp else None
+        profile_exp = search_cfg.get("experience_years") or settings.get("candidate", {}).get("experience_years")
+        exp_years = profile_exp if strict_exp else None
         job_age_days = filters_cfg.get("max_job_age_days", 30)
         max_pages = filters_cfg.get("max_pages_per_run", 2)
 
@@ -56,10 +57,21 @@ class IndeedPlatform(JobPlatform):
                         except Exception:
                             pass
 
-                    # Job card selectors on Indeed
-                    cards = page.locator("div.job_seen_beacon, div[class*='jobsearch-ResultsList'] > li, div.cardOutline").all()
+                    # Job card selectors on Indeed (modern + legacy)
+                    card_sel = "div.job_seen_beacon, li.css-5lfssm, div[class*='jobsearch-ResultsList'] > li, div.cardOutline, td.resultContent"
+                    cards = page.locator(card_sel).all()
                     if not cards:
-                        logger.warning(f"[Indeed] No job cards found on page {current_page}.")
+                        random_delay(2.0, 3.0)
+                        cards = page.locator(card_sel).all()
+                    if not cards:
+                        try:
+                            p_title = page.title()
+                        except Exception:
+                            p_title = "Unknown"
+                        block_hint = " (Cloudflare/bot check detected — solve manually in browser or reduce frequency)" if any(
+                            k in p_title.lower() for k in ("just a moment", "attention required", "captcha", "verify", "blocked")
+                        ) else ""
+                        logger.warning(f"[Indeed] No job cards found on page {current_page} (title='{p_title}', url='{page.url}'){block_hint}.")
                         break
 
                     logger.info(f"[Indeed] Found {len(cards)} job cards on page {current_page}.")
@@ -67,7 +79,7 @@ class IndeedPlatform(JobPlatform):
 
                     for card in cards:
                         try:
-                            title_el = card.locator("h2.jobTitle a, a[data-jk], a[id*='job_']").first
+                            title_el = card.locator("a.jcs-JobTitle, h2.jobTitle a, a[data-jk], a[id*='job_']").first
                             if title_el.count() == 0:
                                 continue
 
@@ -98,7 +110,7 @@ class IndeedPlatform(JobPlatform):
 
                             from ..filters import extract_experience_from_text
                             inferred_exp = extract_experience_from_text(f"{title} {snippet_text}")
-                            exp_text = inferred_exp or f"{exp_years} Yrs"
+                            exp_text = inferred_exp or (f"{int(round(float(exp_years)))} Yrs" if exp_years is not None else "")
 
                             job_data = {
                                 "url": clean_url,
@@ -176,6 +188,34 @@ class IndeedPlatform(JobPlatform):
         try:
             apply_btn.click()
             random_delay(2.0, 3.5)
+
+            # Advance through Indeed multi-step apply modal if opened
+            from ..application.applier import answer_screening_questions_with_llm
+            for _ in range(8):
+                for inp in page.locator("input[type='text']:visible, input[type='number']:visible, textarea:visible").all():
+                    try:
+                        if inp.input_value().strip():
+                            continue
+                        lbl = inp.get_attribute("aria-label") or inp.get_attribute("placeholder") or inp.get_attribute("name") or "Application question"
+                        ans = answer_screening_questions_with_llm(resume_text, job.get("title", ""), lbl)
+                        inp.fill(ans)
+                        random_delay(0.4, 0.8)
+                    except Exception:
+                        pass
+
+                submit_btn = page.locator("button:has-text('Submit your application'), button:has-text('Submit application')").first
+                if submit_btn.count() > 0 and submit_btn.is_visible(timeout=1000):
+                    submit_btn.click(force=True)
+                    random_delay(2.0, 3.0)
+                    break
+
+                cont_btn = page.locator("button:has-text('Continue'), button:has-text('Review your application')").first
+                if cont_btn.count() > 0 and cont_btn.is_visible(timeout=1000):
+                    cont_btn.click(force=True)
+                    random_delay(1.5, 2.5)
+                else:
+                    break
+
             update_job_apply_status(job_id, "applied")
             return "applied"
         except Exception as e:

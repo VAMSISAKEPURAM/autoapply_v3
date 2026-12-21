@@ -64,8 +64,8 @@ class LinkedInPlatform(JobPlatform):
         filters_config = settings.get("filters", {})
         keywords = search_config.get("keywords", ["Python Developer"])
         locations = search_config.get("locations", ["Bengaluru", "Remote"])
-        strict_exp = filters_config.get("strict_experience_match", False)
-        exp_years = search_config.get("experience_years") if strict_exp else None
+        profile_exp = search_config.get("experience_years") or settings.get("candidate", {}).get("experience_years")
+        exp_years = profile_exp if strict_exp else None
         job_age_days = filters_config.get("max_job_age_days", 30)
 
         stats = {"found": 0, "new": 0, "skipped": 0, "filtered": 0}
@@ -101,8 +101,11 @@ class LinkedInPlatform(JobPlatform):
                     except Exception:
                         pass
 
-                # Locate job cards
+                # Locate job cards (modern + legacy LinkedIn selectors)
                 card_selectors = [
+                    "li.scaffold-layout__list-item",
+                    "li[data-occludable-job-id]",
+                    "div[data-view-name='job-card']",
                     "div.job-card-container",
                     "li.jobs-search-results__list-item",
                     "div[data-job-id]",
@@ -115,8 +118,19 @@ class LinkedInPlatform(JobPlatform):
                     if cards:
                         job_cards = cards
                         break
+                if not job_cards:
+                    link_cards = page.locator("a[href*='/jobs/view/']").all()
+                    if link_cards:
+                        job_cards = link_cards
 
-                logger.info(f"[LinkedIn] Found {len(job_cards)} job cards on current search page.")
+                if not job_cards:
+                    try:
+                        p_title = page.title()
+                    except Exception:
+                        p_title = "Unknown"
+                    logger.warning(f"[LinkedIn] Found 0 job cards (title='{p_title}', url='{page.url}').")
+                else:
+                    logger.info(f"[LinkedIn] Found {len(job_cards)} job cards on current search page.")
                 stats["found"] += len(job_cards)
 
                 for card in job_cards:
@@ -147,12 +161,16 @@ class LinkedInPlatform(JobPlatform):
                         loc_el = card.locator(".job-card-container__metadata-item, .artdeco-entity-lockup__caption").first
                         loc_text = loc_el.inner_text().strip() if loc_el.count() > 0 else location
 
+                        from ..filters import extract_experience_from_text
+                        inferred_exp = extract_experience_from_text(f"{title} {company}")
+                        exp_str = inferred_exp or (f"{int(round(float(exp_years)))} Yrs" if exp_years is not None else "")
+
                         job_data = {
                             "url": clean_url,
                             "title": title,
                             "company": company,
                             "location": loc_text,
-                            "experience": f"{exp_years} Yrs",
+                            "experience": exp_str,
                             "skills": keyword,
                             "posted_date": "Recently",
                             "apply_type": "easy_apply",

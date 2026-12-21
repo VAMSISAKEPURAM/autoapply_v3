@@ -2756,7 +2756,7 @@ function updateSubscriptionUI(sub, plans = null) {
 
     if (masterDaemonSubText) {
 
-      masterDaemonSubText.innerHTML = "🌱 <strong>Free Mode:</strong> Automated daily cycle (runs once every 24 hours, max 10 jobs/day). <em>Upgrade to Pro for hourly execution.</em>";
+      masterDaemonSubText.innerHTML = "🌱 <strong>Free Mode:</strong> Automated hourly cycle (runs every 1 hour, max 10 jobs every 24 hours). <em>Upgrade to Pro for unlimited applications.</em>";
 
     }
 

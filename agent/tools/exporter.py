@@ -12,8 +12,8 @@ from .db import get_db_connection
 logger = setup_logger("exporter")
 REPORTS_DIR = PROJECT_ROOT / "reports"
 REPORTS_DIR.mkdir(parents=True, exist_ok=True)
-LATEST_REPORT_PATH = REPORTS_DIR / "job_applications.xlsx"
-ROOT_REPORT_PATH = PROJECT_ROOT / "job_applications.xlsx"
+LATEST_REPORT_PATH = REPORTS_DIR / "job_applications_latest.xlsx"
+ROOT_REPORT_PATH = PROJECT_ROOT / "job_applications_latest.xlsx"
 LEGACY_REPORT_PATH = REPORTS_DIR / "applied_jobs_latest.xlsx"
 
 
@@ -324,7 +324,7 @@ def record_application_in_excel(
 
 def export_jobs_to_excel(output_filename: Optional[str] = None) -> Path:
     """Export all jobs to latest Excel report and timestamped copy."""
-    target_path = REPORTS_DIR / (output_filename or "job_applications.xlsx")
+    target_path = REPORTS_DIR / (output_filename or "job_applications_latest.xlsx")
     wb, ws = build_full_workbook_from_db(target_path)
 
     # Save timestamped backup

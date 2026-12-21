@@ -1,1 +1,121 @@
-SAKEPURAM VAMSI Data Scientist  |  Machine Learning  |  Generative AI  |  Agentic AI 7794048137 | vamsidatascientist7@gmail.com| Bengaluru ,  Karnataka |    github.com/VAMSISAKEPURAM PROFESSIONAL SUMMARY Data Scientist and GenAI Engineer with 2. 8  years of experience across the Machine Learning, Generative AI and Agentic AI lifecycle. Built production-oriented ML and GenAI solutions: predictive modeling and classification (XGBoost, ensemble learning), RAG pipelines with vector databases (Pinecone), semantic search and embeddings, prompt engineering, and LLM applications using OpenAI API, GPT, Claude, Gemini, Mistral, LangChain and LangGraph. Strong in feature engineering, model evaluation, hyperparameter tuning, SHAP explainability, FastAPI REST APIs, SQL, MLflow, MLOps, CI/CD and model monitoring on Azure. Delivered 94% churn-prediction accuracy, an 18% retention lift in a pilot campaign, and an 88% relevance score for GenAI product recommendations. TECHNICAL SKILLS Programming & Tools:  Python, SQL, Pandas, NumPy, SciPy, Scikit-learn, Matplotlib, TensorFlow, Keras, PyTorch, OpenCV, Jupyter Notebook, Git, FastAPI, REST APIs Machine Learning:  Machine Learning, Supervised Learning, Unsupervised Learning, Regression, Classification, Clustering, Predictive Modeling, Statistical Modeling, Feature Engineering, Feature Selection, Data Preprocessing, EDA, Model Training, Model Evaluation, Hyperparameter Tuning, Cross Validation, GridSearchCV, RandomizedSearchCV, A/B Testing ML Algorithms:  Linear Regression, Logistic Regression, Decision Tree, Random Forest, XGBoost, LightGBM, AdaBoost, Gradient Boosting, KNN, SVM, Naive Bayes, K-Means, DBSCAN, Hierarchical Clustering, PCA, Ensemble Learning, Bagging, Boosting Evaluation Metrics:  Accuracy, Precision, Recall, F1 Score, ROC-AUC, Confusion Matrix, MAE, MSE, RMSE, R-Squared, Silhouette Score Data Handling:  Missing Value Treatment, Outlier Detection, Label Encoding, One-Hot Encoding, Standardization, Normalization, SMOTE, Imbalanced Data Handling, Data Cleansing, Data Validation AI & Deep Learning:  Artificial Intelligence, Deep Learning, Neural Networks, ANN, CNN, RNN, LSTM, GRU, Transformers, Attention Mechanism, Transfer Learning, NLP, Natural Language Processing, Text Classification, Sentiment Analysis, Named Entity Recognition, Text Embeddings Generative AI & LLMs:  Generative AI, GenAI, Large Language Models, LLM, GPT, Claude, Gemini, Mistral, Azure OpenAI, OpenAI API, Hugging Face, Transformers, Prompt Engineering, Prompt Optimization, Context Engineering, Structured Output, LLM Evaluation, Hallucination Detection, Guardrails, Responsible AI RAG & Vector Databases:  RAG, Retrieval-Augmented Generation, Advanced RAG, RAG Pipeline, Embeddings, Vector Embeddings, Embedding Models, Semantic Search, Vector Search, Hybrid Search, Hybrid Retrieval, BM25, Metadata Filtering, Reranking, Reranker, Retriever, Context Retrieval, Query Transformation, Query Rewriting, Document Processing, Document Parsing, Chunking, Recursive Chunking, Semantic Chunking, Vector Database, Vector Store, Similarity Search, Cosine Similarity, Pinecone, FAISS, ChromaDB, Azure AI Search, Graph Databases Agentic AI:  Agentic AI, AI Agents, Autonomous Agents, Multi-Agent Systems, Agent Orchestration, LangChain, LangChain Agents, LangGraph, ReAct Agents, Planner-Executor, Supervisor Agent, Router Agent, Tool Calling, Function Calling, Agent Memory, Short-Term Memory, Long-Term Memory, State Management, Human-in-the-Loop, Workflow Automation, MCP, Model Context Protocol, Agent Evaluation, Chatbots MLOps, Cloud & Reporting:  MLflow, MLOps, CI/CD, Model Deployment, Model Monitoring, Drift Detection, Azure, SHAP, Power BI, Dashboard Development, Data Visualization, Technical Documentation Core & Soft Skills:  Data Structures, Algorithms, Statistics, Probability, Analytical Thinking, Problem Solving, Cross-functional Collaboration, Technical Communication, Stakeholder Communication PROFESSIONAL EXPERIENCE Data Scientist (GenAI & Machine Learning) Sep 2024 –  Oct  2026 Quicknify Software Technologies Private Limited Built a Generative AI personalization engine using GPT-4 (OpenAI API) and embedding models, with a RAG pipeline on a Pinecone vector database using vector embeddings and semantic search, delivering product recommendations at an 88% relevance score. Developed LangChain-based semantic search chains to analyze customer preferences from unstructured feedback; applied prompt engineering with few-shot learning to automate marketing content generation. Engineered embedding-based similarity search for lookalike customer segmentation and ran transformer-based NLP sentiment analysis to uncover key drivers of customer satisfaction and churn. Built an end-to-end churn prediction (classification) pipeline using XGBoost and ensemble learning, reaching 94% accuracy; engineered 50+ features from transaction, demographic and behavioral data. Optimized models with Bayesian hyperparameter tuning and cross validation; used SHAP explainability to identify top churn drivers, driving an 18% lift in retention in a pilot campaign. Implemented a model monitoring pipeline with drift detection using MLflow and delivered churn-risk dashboards that supported data-driven retention campaigns. Data Scientist Intern Mar 2024 – Aug 2024 AI/ML Labs Performed data collection, data preprocessing, EDA and statistical analysis on transactional and demographic datasets using Pandas and NumPy, ensuring data accuracy for downstream reporting. Applied feature engineering and built predictive machine learning models, using statistical validation to improve model reliability and generalization. Deployed ML model endpoints as FastAPI REST APIs, enabling low-latency predictions for 50,000+ end users. Used SHAP-based explainability to identify top feature drivers, presented findings to non-technical stakeholders, and ran A/B testing to validate model performance improvements. KEY PROJECTS Customer Insights & Personalization Engine (GenAI, RAG, LLM) Sep 2025 – Jul 2026 Designed a RAG pipeline with GPT-4, embedding models and Pinecone for personalized product recommendations (88% relevance score), with LangChain chains for semantic product search and preference analysis. Automated marketing content generation for customer segments via prompt engineering and few-shot learning; used embedding-based similarity search to identify lookalike segments for targeted campaigns. Analyzed customer feedback at scale with transformer-based NLP sentiment analysis to surface drivers of satisfaction and churn. Customer Churn Prediction & Retention Model (Machine Learning) Sep 2024 – Aug 2025 Developed an end-to-end ML pipeline predicting churn with 94% accuracy using XGBoost and ensemble learning; engineered 50+ features through EDA and domain expertise. Tuned models with Bayesian optimization and cross validation; SHAP analysis identified the top 5 churn drivers: purchase frequency, average order value, customer support interactions, time since last purchase and category diversity. Delivered churn-risk segmentation and retention strategies to the marketing team (18% retention improvement in pilot) and implemented MLflow drift detection for production monitoring. EDUCATION B.Sc. Mathematics & Computer Science  |  CGPA: 9.10 2021 – 2024 Sri Venkateswara University
+SAKEPURAM VAMSI 
+Data Scientist | Machine Learning | Generative AI | Agentic AI 
+7794048137 | vamsidatascientist7@gmail.com| Bengaluru, Karnataka |  github.com/VAMSISAKEPURAM 
+PROFESSIONAL SUMMARY 
+Data Scientist and GenAI Engineer with 2.8 years of experience delivering Machine Learning, Generative AI and Agentic AI 
+solutions from data to deployment. Built a multi-turn LangChain and GPT-4 customer support agent (ReAct, tool and function 
+calling, memory) that reached 85% first-contact resolution and cut manual ticket routing by 70%; a GenAI personalization 
+engine using a RAG pipeline on Pinecone with an 88% relevance score; and an XGBoost churn prediction pipeline with 94% 
+accuracy that drove an 18% retention lift in a pilot campaign. Strong in prompt engineering, embeddings and semantic search, 
+feature engineering, hyperparameter tuning, SHAP explainability, FastAPI REST APIs, SQL, MLflow, MLOps and model 
+monitoring on Azure. 
+TECHNICAL SKILLS 
+Programming & Tools: Python, SQL, Pandas, NumPy, SciPy, Scikit-learn, Matplotlib, TensorFlow, Keras, PyTorch, OpenCV, 
+Jupyter Notebook, Git, FastAPI, REST APIs 
+Machine Learning: Machine Learning, Supervised Learning, Unsupervised Learning, Regression, Classification, Clustering, 
+Predictive Modeling, Statistical Modeling, Feature Engineering, Feature Selection, Data Preprocessing, EDA, Model Training, 
+Model Evaluation, Hyperparameter Tuning, Cross Validation, GridSearchCV, RandomizedSearchCV, A/B Testing 
+ML Algorithms: Linear Regression, Logistic Regression, Decision Tree, Random Forest, XGBoost, LightGBM, AdaBoost, 
+Gradient Boosting, KNN, SVM, Naive Bayes, K-Means, DBSCAN, Hierarchical Clustering, PCA, Ensemble Learning, Bagging, 
+Boosting 
+Evaluation Metrics: Accuracy, Precision, Recall, F1 Score, ROC-AUC, Confusion Matrix, MAE, MSE, RMSE, R-Squared, 
+Silhouette Score 
+Data Handling: Missing Value Treatment, Outlier Detection, Label Encoding, One-Hot Encoding, Standardization, 
+Normalization, SMOTE, Imbalanced Data Handling, Data Cleansing, Data Validation 
+AI & Deep Learning: Artificial Intelligence, Deep Learning, Neural Networks, ANN, CNN, RNN, LSTM, GRU, Transformers, 
+Attention Mechanism, Transfer Learning, NLP, Natural Language Processing, Text Classification, Sentiment Analysis, Named 
+Entity Recognition, Text Embeddings 
+Generative AI & LLMs: Generative AI, GenAI, Large Language Models, LLM, GPT, Claude, Gemini, Mistral, Azure OpenAI, 
+OpenAI API, Hugging Face, Transformers, Prompt Engineering, Prompt Optimization, Context Engineering, Structured Output, 
+LLM Evaluation, Hallucination Detection, Guardrails, Responsible AI 
+RAG & Vector Databases: RAG, Retrieval-Augmented Generation, Advanced RAG, RAG Pipeline, Embeddings, Vector 
+Embeddings, Embedding Models, Semantic Search, Vector Search, Hybrid Search, Hybrid Retrieval, BM25, Metadata Filtering, 
+Reranking, Reranker, Retriever, Context Retrieval, Query Transformation, Query Rewriting, Document Processing, Document 
+Parsing, Chunking, Recursive Chunking, Semantic Chunking, Vector Database, Vector Store, Similarity Search, Cosine 
+Similarity, Pinecone, FAISS, ChromaDB, Azure AI Search, Graph Databases 
+Agentic AI: Agentic AI, AI Agents, Autonomous Agents, Multi-Agent Systems, Agent Orchestration, LangChain, LangChain 
+Agents, LangGraph, ReAct Agents, Planner-Executor, Supervisor Agent, Router Agent, Tool Calling, Function Calling, Agent 
+Memory, Short-Term Memory, Long-Term Memory, State Management, Human-in-the-Loop, Workflow Automation, MCP, 
+Model Context Protocol, Agent Evaluation, Chatbots 
+MLOps, Cloud & Reporting: MLflow, MLOps, CI/CD, Model Deployment, Model Monitoring, Drift Detection, Azure, SHAP, 
+Power BI, Dashboard Development, Data Visualization, Technical Documentation 
+Core & Soft Skills: Data Structures, Algorithms, Statistics, Probability, Analytical Thinking, Problem Solving, Cross-functional 
+Collaboration, Technical Communication, Stakeholder Communication 
+PROFESSIONAL EXPERIENCE 
+Data Scientist (GenAI & Machine Learning) Sep 2024 – Oct 2026  
+Quickclick software solutions Private Limited  
+• Built a multi-turn conversational AI agent with LangChain and OpenAI GPT-4 for autonomous customer support ticket 
+resolution, applying the ReAct pattern with tools for ticket lookup, order history retrieval, knowledge base search and 
+refund processing. 
+• Integrated function calling for secure backend operations (creating refunds, updating order status, escalating complex 
+issues to human agents) and designed ConversationBufferMemory-based memory to maintain context across multi-turn 
+customer interactions. 
+• Implemented LLM-based intent classification and entity extraction, reducing manual ticket routing by 70%; achieved 85% 
+first-contact resolution with 92% accuracy in detecting cases that required human intervention; deployed the agent on a 
+Streamlit interface with real-time conversation logs and action transparency. 
+• Built a Generative AI personalization engine using GPT-4 (OpenAI API) and embedding models, with a RAG pipeline on a 
+Pinecone vector database, delivering personalized product recommendations at an 88% relevance score. 
+• Developed LangChain chains for semantic product search and customer preference analysis from unstructured feedback; 
+used prompt engineering with few-shot learning to automate marketing content generation, embedding-based similarity 
+search for lookalike customer segments, and transformer-based NLP sentiment analysis to uncover key drivers of 
+satisfaction and churn. 
+• Built an end-to-end churn prediction (classification) pipeline using XGBoost and ensemble learning, reaching 94% 
+accuracy; engineered 50+ features from transaction history, demographic and behavioral data. 
+• Optimized models with Bayesian hyperparameter tuning and cross validation; used SHAP explainability to identify the 
+top 5 churn drivers and delivered churn-risk segmentation to the marketing team, driving an 18% lift in retention in a 
+pilot campaign. 
+• Implemented a model monitoring pipeline with drift detection using MLflow and delivered churn-risk dashboards that 
+supported data-driven retention campaigns. 
+Data Scientist Intern Mar 2024 – Aug 2024  
+AI/ML Labs 
+• Performed data collection, data preprocessing, EDA and statistical analysis on transactional and demographic datasets 
+using Pandas and NumPy, ensuring data accuracy for downstream reporting. 
+• Applied feature engineering and built predictive machine learning models, using statistical validation to improve model 
+reliability and generalization. 
+• Deployed ML model endpoints as FastAPI REST APIs, enabling low-latency predictions for 50,000+ end users. 
+• Used SHAP-based explainability to identify top feature drivers, presented findings to non-technical stakeholders, and ran 
+A/B testing to validate model performance improvements. 
+KEY PROJECTS 
+Intelligent Customer Support AI Agent  (Agentic AI + LangChain) – Jan 2026 – Oct 2026 
+ Built a multi-turn conversational AI agent using LangChain and OpenAI GPT-4 for autonomous customer 
+support ticket resolution 
+ Implemented ReAct pattern with tool integration: ticket lookup, order history retrieval, knowledge base 
+search, and refund processing 
+ Designed memory management system (ConversationBufferMemory) to maintain context across multi-turn 
+customer interactions 
+ Integrated function calling for secure backend operations: creating refunds, updating order status, and 
+escalating complex issues to human agents 
+ Implemented intent classification and entity extraction using LLMs, reducing manual ticket routing by 70% 
+ Achieved 85% first-contact resolution rate; escalation detection correctly identified 92% of cases requiring 
+human intervention 
+ Deployed agent via Streamlit interface with real-time conversation logs and agent action transparency 
+ 
+Customer Insights & Personalization Engine (GenAI)  – Apr 2025 – Dec 2025 
+ Built a generative AI-powered recommendation system utilizing LLMs (GPT-4) and embedding models for 
+customer insights 
+ Implemented RAG (Retrieval-Augmented Generation) pipeline with Pinecone vector database to provide 
+personalized product recommendations with 88% relevance score 
+ Created LangChain chains for semantic product search and customer preference analysis from unstructured 
+feedback data 
+ Developed automated marketing content generation for customer segments using prompt engineering and 
+few-shot learning techniques 
+ Designed embedding-based similarity search to identify lookalike customer segments for targeted campaigns 
+ Analyzed customer feedback at scale using NLP sentiment analysis with transformers, uncovering key drivers 
+of satisfaction and churn 
+ 
+Customer Churn Prediction & Retention Model (Machine Learning)  – Sep 2024 – Apr 2025 
+ Developed end-to-end machine learning pipeline predicting customer churn with 94% accuracy using XGBoost 
+and ensemble methods 
+ Engineered 50+ features from transaction history, demographics, and behavioral data through exploratory 
+data analysis and domain expertise 
+ Performed hyperparameter tuning via Bayesian optimization and cross-validation to optimize model 
+generalization across diverse customer segments 
+ Created SHAP-based feature importance analysis identifying top 5 churn drivers: purchase frequency, average 
+order value, customer support interactions, time since last purchase, and category diversity 
+ Delivered actionable retention strategies to marketing team with churn risk segmentation; pilot campaign 
+achieved 18% improvement in retention rates 
+ Implemented model monitoring pipeline with drift detection for continuous performance tracking in 
+production 
+EDUCATION 
+B.Sc. Mathematics & Computer Science  |  CGPA: 9.10 2021 – 2024  
+Sri Venkateswara University

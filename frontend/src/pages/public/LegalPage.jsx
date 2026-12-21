@@ -43,6 +43,10 @@ const LEGAL_CONTENT = {
         heading: '3. Payment Security',
         body: 'All payments are processed through Razorpay. We do not collect or store raw credit/debit card numbers, UPI PINs, or netbanking passwords.',
       },
+      {
+        heading: '4. Third-Party Processors, Your Rights & Grievance Officer (DPDP Act 2023)',
+        body: 'When AI job ranking or screening Q&A is used, job descriptions and resume snippets are processed via Groq LLM API. Under India’s Digital Personal Data Protection Act, 2023 (DPDP Act) and IT Rules, you have the right to access, correct, or permanently delete your account data at any time. For data erasure or privacy grievances, contact our Grievance Officer at support@autoapplyai.in (response within 24–48 business hours).',
+      },
     ],
   },
   refunds: {

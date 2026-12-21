@@ -430,11 +430,18 @@ def get_jobs_for_application(
         from agent.utils.utils import load_settings
         settings = load_settings()
 
-    target_exp = float(settings.get("search", {}).get("experience_years", 0))
+    profile_exp = settings.get("candidate", {}).get("experience_years")
+    target_exp = float(
+        settings.get("search", {}).get("experience_years")
+        if settings.get("search", {}).get("experience_years") is not None
+        else (profile_exp if profile_exp is not None else 0)
+    )
     min_exp = float(settings.get("filters", {}).get("experience_min", 0))
-    max_exp = float(settings.get("filters", {}).get("experience_max", 99))
+    max_exp_raw = settings.get("filters", {}).get("experience_max")
+    max_exp = float(max_exp_raw if max_exp_raw is not None else (profile_exp if profile_exp is not None else 99))
     strict_exp = settings.get("filters", {}).get("strict_experience_match", False)
     inc_0_2 = settings.get("filters", {}).get("include_entry_level_0_to_2", True)
+    upper_stretch = float(settings.get("filters", {}).get("experience_upper_tolerance", 3.0))
     strict_domain = settings.get("filters", {}).get("strict_domain_match", True)
     prioritize_remote = settings.get("filters", {}).get("prioritize_remote", True)
 
@@ -490,7 +497,8 @@ def get_jobs_for_application(
                 min_tolerance_years=min_exp, 
                 max_tolerance_years=max_exp, 
                 strict_match=True, 
-                include_0_to_2=inc_0_2
+                include_0_to_2=inc_0_2,
+                upper_stretch_years=upper_stretch,
             ):
                 cursor.execute("""
                     UPDATE jobs 
@@ -498,7 +506,7 @@ def get_jobs_for_application(
                         error_message = ?, 
                         updated_at = CURRENT_TIMESTAMP
                     WHERE id = ?
-                """, (f"Skipped: Experience '{exp_str or 'None'}' outside required bounds", job["id"]))
+                """, (f"Skipped: Experience '{exp_str or 'None'}' outside eligible bounds ({min_exp}-{max_exp} Yrs, cap {max_exp + upper_stretch})", job["id"]))
                 continue
 
             qualified_jobs.append(job)
@@ -627,13 +635,34 @@ def get_summary_stats() -> Dict[str, Any]:
     """Get count of jobs across each status lifecycle."""
     with get_db_connection() as conn:
         cursor = conn.cursor()
-        cursor.execute("SELECT status, COUNT(*) as count FROM jobs GROUP BY status")
+        cursor.execute("SELECT LOWER(COALESCE(status, 'scraped')) as st, COUNT(*) as count FROM jobs GROUP BY LOWER(COALESCE(status, 'scraped'))")
         rows = cursor.fetchall()
-        stats = {row["status"]: row["count"] for row in rows}
-        
-        cursor.execute("SELECT COUNT(*) as total FROM jobs")
-        total = cursor.fetchone()["total"]
-        stats["total"] = total
+        stats: Dict[str, Any] = {}
+        for row in rows:
+            st_lower = row["st"]
+            cnt = row["count"]
+            stats[st_lower] = cnt
+            stats[st_lower.title()] = cnt
+
+        cursor.execute("""
+            SELECT
+                COUNT(*) as total,
+                SUM(CASE WHEN LOWER(COALESCE(status, '')) = 'applied' THEN 1 ELSE 0 END) as applied_count,
+                SUM(CASE WHEN relevance_score IS NOT NULL THEN 1 ELSE 0 END) as scored_count,
+                SUM(CASE WHEN relevance_score >= 68 THEN 1 ELSE 0 END) as qualified_count,
+                SUM(CASE WHEN LOWER(COALESCE(status, '')) = 'scored' AND relevance_score >= 68 THEN 1 ELSE 0 END) as qualified_pending,
+                SUM(CASE WHEN LOWER(COALESCE(status, '')) IN ('external redirect', 'manual_needed') THEN 1 ELSE 0 END) as external_redirects,
+                ROUND(AVG(CASE WHEN relevance_score IS NOT NULL THEN relevance_score END)) as avg_score
+            FROM jobs
+        """)
+        agg = cursor.fetchone()
+        stats["total"] = agg["total"] or 0
+        stats["applied_count"] = agg["applied_count"] or 0
+        stats["scored_count"] = agg["scored_count"] or 0
+        stats["qualified_count"] = agg["qualified_count"] or 0
+        stats["qualified_pending"] = agg["qualified_pending"] or 0
+        stats["external_redirects"] = agg["external_redirects"] or 0
+        stats["avg_score"] = int(agg["avg_score"]) if agg["avg_score"] is not None else None
         return stats
 
 
@@ -1347,6 +1376,20 @@ def record_webhook_event(event_type: str, payload: str) -> None:
     logger.info(f"Webhook event received: {event_type}")
 
 
+def delete_user(user_id: int) -> bool:
+    """Permanently delete a user and associated local SQLite records (DPDP Act right to erasure)."""
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM quota_alerts WHERE user_id = ?", (user_id,))
+        cursor.execute("DELETE FROM usage_records WHERE user_id = ?", (user_id,))
+        cursor.execute("DELETE FROM payments WHERE user_id = ?", (user_id,))
+        cursor.execute("DELETE FROM subscriptions WHERE user_id = ?", (user_id,))
+        cursor.execute("DELETE FROM users WHERE id = ?", (user_id,))
+        deleted = cursor.rowcount > 0
+        conn.commit()
+    return deleted
+
+
 # ---------------------------------------------------------------------------
 # Neon Lakebase Postgres Delegation (Hybrid Cloud Auth, Subscriptions & Billing)
 # ---------------------------------------------------------------------------
@@ -1367,6 +1410,7 @@ try:
         pg_record_webhook_event,
         pg_get_active_quota_warning,
         pg_clear_quota_warning,
+        pg_delete_user,
     )
 
     if is_neon_enabled():
@@ -1390,6 +1434,7 @@ try:
         get_active_quota_warning = pg_get_active_quota_warning
         clear_quota_warning = pg_clear_quota_warning
         dismiss_quota_warning = pg_clear_quota_warning
+        delete_user = pg_delete_user
         logger.info("Neon Lakebase Postgres enabled for Cloud SaaS tables (users, plans, subscriptions, payments, usage).")
 except Exception as _neon_err:
     logger.warning(f"Neon Postgres adapter not active, using local SQLite fallback: {_neon_err}")

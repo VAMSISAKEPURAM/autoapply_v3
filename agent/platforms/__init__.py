@@ -4,8 +4,14 @@ from .naukri import NaukriPlatform
 from .linkedin import LinkedInPlatform
 from .foundit import FounditPlatform
 from .indeed import IndeedPlatform
-from .shine import ShinePlatform
 from .instahyre import InstahyrePlatform
+from .configurable import (
+    CutshortPlatform,
+    WellfoundPlatform,
+    HimalayasPlatform,
+    TuringPlatform,
+    UplersPlatform,
+)
 from ..utils import setup_logger
 
 logger = setup_logger("platforms")
@@ -16,8 +22,12 @@ PLATFORM_REGISTRY: Dict[str, Type[JobPlatform]] = {
     "linkedin": LinkedInPlatform,
     "foundit": FounditPlatform,
     "indeed": IndeedPlatform,
-    "shine": ShinePlatform,
+    "cutshort": CutshortPlatform,
     "instahyre": InstahyrePlatform,
+    "wellfound": WellfoundPlatform,
+    "himalayas": HimalayasPlatform,
+    "turing": TuringPlatform,
+    "uplers": UplersPlatform,
 }
 
 
@@ -57,7 +67,8 @@ def get_enabled_platforms(
             # Auto-detect: prioritize platforms with saved login sessions, then include all supported
             try:
                 from ..browser_automation.auth import has_platform_session
-                connected = [p for p in ["naukri", "linkedin", "indeed", "shine", "foundit", "instahyre"] if has_platform_session(p)]
+                from shared.constants import SUPPORTED_PLATFORMS
+                connected = [p for p in SUPPORTED_PLATFORMS if has_platform_session(p)]
                 site_names = connected if connected else ["naukri", "linkedin"]
             except Exception:
                 site_names = ["naukri", "linkedin"]

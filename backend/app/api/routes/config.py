@@ -17,7 +17,7 @@ router = APIRouter(tags=["Configuration & Resume"])
 
 
 @router.get("/api/config")
-async def get_config_endpoint():
+async def get_config_endpoint(user: Dict[str, Any] = Depends(require_authenticated_user)):
     """Retrieve candidate search preferences from settings.yaml."""
     return get_candidate_settings()
 
@@ -30,7 +30,7 @@ async def update_config_endpoint(payload: Dict[str, Any], user: Dict[str, Any] =
 
 
 @router.get("/api/resume")
-async def get_resume_endpoint():
+async def get_resume_endpoint(user: Dict[str, Any] = Depends(require_authenticated_user)):
     """Retrieve candidate plain text resume and extracted metadata."""
     content = get_resume_content()
     from agent.resume_parser.parser import parse_resume_metadata

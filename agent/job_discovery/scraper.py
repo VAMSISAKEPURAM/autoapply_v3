@@ -114,7 +114,8 @@ def scrape_search_results(
     search_cfg = settings.get("search", {})
     filters_cfg = settings.get("filters", {})
     strict_exp = filters_cfg.get("strict_experience_match", False)
-    exp_years = search_cfg.get("experience_years") if strict_exp else None
+    profile_exp = search_cfg.get("experience_years") or settings.get("candidate", {}).get("experience_years")
+    exp_years = int(round(float(profile_exp))) if (strict_exp and profile_exp is not None) else None
     job_age_days = filters_cfg.get("max_job_age_days", 30)
 
     url = construct_search_url(
@@ -128,29 +129,34 @@ def scrape_search_results(
     total_found = 0
     total_new = 0
     total_filtered = 0
+    total_existing = 0
     
     try:
         page.goto(url, wait_until="domcontentloaded", timeout=45000)
     except Exception as e:
         logger.error(f"[Naukri] Failed to load search page: {e}")
-        return {"found": 0, "new": 0, "filtered": 0}
+        return {"found": 0, "new": 0, "filtered": 0, "existing": 0}
+
+    card_selectors = [
+        ".srp-jobtuple-wrapper",
+        ".cust-job-tuple",
+        "article.jobTuple",
+        "div[data-job-id]",
+        ".jobTuple"
+    ]
+    combined_sel = ", ".join(card_selectors)
 
     for current_page in range(1, max_pages + 1):
         logger.info(f"[Naukri] Scraping page {current_page}/{max_pages} for '{keyword}' in '{location}' (Exp: {exp_years} Yrs)...")
-        
-        # Human-like delay after page loads
-        random_delay(3.5, 6.0)
+
+        # Wait for Naukri SPA job cards instead of relying only on a fixed sleep
+        try:
+            page.wait_for_selector(combined_sel, timeout=10000)
+        except Exception:
+            pass
+        random_delay(2.0, 3.5)
         scroll_page_smoothly(page)
 
-        # Potential selectors for job tuple container in Naukri
-        card_selectors = [
-            ".srp-jobtuple-wrapper",
-            ".cust-job-tuple",
-            "article.jobTuple",
-            "div[data-job-id]",
-            ".jobTuple"
-        ]
-        
         cards = []
         for selector in card_selectors:
             matched = page.locator(selector).all()
@@ -160,11 +166,16 @@ def scrape_search_results(
                 break
 
         if not cards:
-            logger.warning(f"[Naukri] No job cards found on page {current_page}. Naukri layout might have changed or CAPTCHA shown.")
+            try:
+                page_title = page.title()
+            except Exception:
+                page_title = "Unknown"
+            logger.warning(f"[Naukri] No job cards found on page {current_page} (title='{page_title}', url='{page.url}').")
             break
 
         page_new = 0
         page_filtered = 0
+        page_existing = 0
         for card in cards:
             job_info = extract_job_card(card)
             if not (job_info.get("url") and job_info.get("title")):
@@ -187,25 +198,42 @@ def scrape_search_results(
                 page_new += 1
                 total_new += 1
                 logger.info(f"[Naukri Filter] ✓ Saved: '{job_info['title']}' | {job_info['company']} | {job_info['location']} | Exp: {job_info['experience']}")
+            else:
+                page_existing += 1
+                total_existing += 1
 
-        logger.info(f"[Naukri] Page {current_page} complete: {len(cards)} cards seen, {page_new} newly saved, {page_filtered} discarded by filters.")
+        logger.info(
+            f"[Naukri] Page {current_page} complete: {len(cards)} cards seen, "
+            f"{page_new} newly saved, {page_existing} already tracked, {page_filtered} discarded by filters."
+        )
 
-        # Check for next page
+        # Check for next page (click Next, with direct page URL fallback)
         if current_page < max_pages:
+            advanced = False
             try:
                 next_button = page.locator("a.styles_btn__f8Vaq:has-text('Next'), a:has-text('Next'), .pagination a:has-text('Next')").first
-                if next_button.is_visible(timeout=3000):
+                if next_button.count() > 0 and next_button.is_visible(timeout=2500):
                     logger.info("[Naukri] Clicking Next page button...")
                     next_button.click()
-                    random_delay(3.0, 5.0)
-                else:
-                    logger.info("[Naukri] No next page button visible. End of search results.")
-                    break
+                    random_delay(2.5, 4.0)
+                    advanced = True
             except Exception as e:
-                logger.info(f"[Naukri] Pagination completed or Next button not clickable: {e}")
-                break
+                logger.info(f"[Naukri] Next button click failed: {e}")
 
-    return {"found": total_found, "new": total_new, "filtered": total_filtered}
+            if not advanced:
+                try:
+                    parsed = urllib.parse.urlparse(url)
+                    next_path = re.sub(r"-\d+$", "", parsed.path.rstrip("/")) + f"-{current_page + 1}"
+                    next_url = urllib.parse.urlunparse((parsed.scheme, parsed.netloc, next_path, "", parsed.query, ""))
+                    logger.info(f"[Naukri] Navigating directly to page {current_page + 1}: {next_url}")
+                    page.goto(next_url, wait_until="domcontentloaded", timeout=35000)
+                    random_delay(2.0, 3.5)
+                    advanced = True
+                except Exception as e:
+                    logger.info(f"[Naukri] Pagination fallback stopped: {e}")
+                    break
+
+    return {"found": total_found, "new": total_new, "filtered": total_filtered, "existing": total_existing}
 
 
 def run_scraper(page: Page, settings: Dict[str, Any]) -> Dict[str, int]:

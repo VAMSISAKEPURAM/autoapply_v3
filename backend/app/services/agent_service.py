@@ -64,6 +64,8 @@ def start_agent_run(
 
     try:
         proc_env = os.environ.copy()
+        proc_env["PYTHONIOENCODING"] = "utf-8"
+        proc_env["PYTHONUTF8"] = "1"
         if session_token:
             proc_env["AGENT_SESSION_TOKEN"] = session_token
         proc = subprocess.Popen(

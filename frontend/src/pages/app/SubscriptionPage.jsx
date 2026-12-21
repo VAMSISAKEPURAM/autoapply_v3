@@ -62,7 +62,7 @@ export function SubscriptionPage() {
           <p className="text-sm text-slate-400">
             {isPro
               ? 'Unlimited daily applications and 24/7 Master Agent scheduling enabled.'
-              : 'Up to 10 automated applications per day. Resets daily at 00:00 IST.'}
+              : 'Hourly agent runs active. Up to 10 automated applications every 24 hours (rolling 24h reset).'}
           </p>
         </div>
 
